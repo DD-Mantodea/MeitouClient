@@ -470,7 +470,7 @@ sealed class GameSaves(GameHost host)
         host.BloodDecals.WriteDecals(game);
         host.BloodDecals.WriteWeaponBlood(game);
         host.Player.BiomeBanner.WriteBiome(game.Camera);
-        host.Modding.CaptureModData(world, game);
+        host.Runtime.CaptureModData(world, game);
         host.LevelEditorHost.WriteLevelEdits(game);
         return pending;
     }
@@ -518,7 +518,7 @@ sealed class GameSaves(GameHost host)
 
             host.Config.ContinueSave = folder;
             KeepSaveMarks();
-            host.Modding.TellSaveWritten(folder);
+            host.Runtime.TellSaveWritten(folder);
         }
     }
 
@@ -845,8 +845,8 @@ sealed class GameSaves(GameHost host)
                 loaded = SaveLoader.Load(world, read.Result, data, loadOptions ?? DefaultLoadOptions(data));
                 // Not with --seed or in a benchmark, whose runs are compared.
                 if (host.GameOptions is { SeedGiven: false, PlayBench: null }) world.FreshRolls((ulong)Random.Shared.NextInt64(1, long.MaxValue));
-                host.Modding.RestoreModData(world, read.Result);
-                host.Modding.DropUnownedAutonomy(world);
+                host.Runtime.RestoreModData(world, read.Result);
+                host.Runtime.DropUnownedAutonomy(world);
                 if (world.Squads.Find(world.Player.Squad) is { } squad && FirstSelectable(world, squad) is { IsNone: false } first)
                 {
                     world.Player.Selection.Clear();
@@ -881,7 +881,7 @@ sealed class GameSaves(GameHost host)
         PreparedBase = null;
         _autosaveDue = false;
         WorldEpoch++;
-        host.Modding.NoticeModChanges(read.Result);
+        host.Runtime.NoticeModChanges(read.Result);
         if (Rendering.Display.SoftwareRendererNotice.Text is { } software) host.Player.Notice(software, true);
         host.LevelEditorHost.PendingLevelEdits = read.Result.LevelEdits;   // replayed once the host has met the new world (UpdateBuildings)
         host.LevelEditorHost.PendingEditorFiles = read.Result.LevelEditorFiles;
@@ -890,7 +890,7 @@ sealed class GameSaves(GameHost host)
         host.BloodDecals.ReadWeaponBlood(read.Result);
         host.Session.Clock.SetTime(loaded!.Clock.Day, loaded.Clock.HourOfDay);
         // KenshiLua's load event follows PlayerInterface::loadFromSerialise, which loadGame alone calls: not a new game, not an import.
-        if (start == WorldStartKind.Load) host.Modding.RestoreLuaData(world, read.Result);
+        if (start == WorldStartKind.Load) host.Runtime.RestoreLuaData(world, read.Result);
 
         if (host.ActiveWeather is { } weather) StartWeather(weather, read.Result, loaded.Clock);
 
@@ -1307,7 +1307,6 @@ sealed class GameSaves(GameHost host)
             Ragdolls = host.CharacterRigs,
             RagdollEnvironment = host.RagdollGeometry,
             GroundTypes = new HostGroundTypes(host, (data ?? host.PopData!).Db),
-            Extensions = host.Modding.WorldExtensions,
         });
 
     #endregion

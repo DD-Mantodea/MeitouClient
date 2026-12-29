@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Meitou.Data.Audio;
@@ -303,7 +303,7 @@ public sealed partial class WwisePlayer : IDisposable
     /// <summary>
     /// Active code-mod playback modulation snapshot, swapped atomically from host threads and read lock-free on the audio thread.
     /// </summary>
-    volatile Modding.AudioModulationSnapshot? _modAudio;
+    volatile Runtime.AudioModulationSnapshot? _modAudio;
     /// <summary>
     /// The length of <see cref="_pending"/> from which a new wait first drops the expired ones.
     /// </summary>
@@ -385,7 +385,7 @@ public sealed partial class WwisePlayer : IDisposable
     /// <summary>
     /// Publishes <paramref name="snapshot"/> for lock-free reads during <see cref="SoundInstance.Prepare"/>.
     /// </summary>
-    internal void SetModAudio(Modding.AudioModulationSnapshot? snapshot) => _modAudio = snapshot;
+    internal void SetModAudio(Runtime.AudioModulationSnapshot? snapshot) => _modAudio = snapshot;
 
     /// <summary>
     /// Called by the output: runs the queued commands, advances every instance and adds the voices to <paramref name="mix"/>.

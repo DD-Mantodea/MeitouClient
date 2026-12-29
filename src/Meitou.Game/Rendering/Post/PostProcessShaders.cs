@@ -1,4 +1,4 @@
-using Meitou.Game.Rendering.Frame;
+﻿using Meitou.Game.Rendering.Frame;
 using Meitou.Game.Rendering.Particles;
 using Meitou.Game.Rendering.Sky;
 
@@ -68,7 +68,7 @@ static class PostProcessShaders
         """;
 
     /// <summary>
-    /// <c>vec3 meitouNormal(vec2 uv)</c> for a mod's post pass (<see cref="Meitou.Modding.PostPass.NormalGlsl"/>), after its
+    /// <c>vec3 meitouNormal(vec2 uv)</c> for a mod's post pass (<see cref="Meitou.Game.Runtime.PostPass.NormalGlsl"/>), after its
     /// <c>uniform sampler2D uNormal;</c>: the world-space shading normal <see cref="SurfaceNormalCopy"/> kept (decoded as <c>giOctDir</c>), or
     /// zero where nothing is stored, as the stand-in of a frame without normals reads.
     /// </summary>

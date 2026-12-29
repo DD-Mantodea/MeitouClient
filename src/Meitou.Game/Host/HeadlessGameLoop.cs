@@ -186,8 +186,8 @@ sealed class HeadlessGameLoop(GameHost host)
     void StartListeners()
     {
         var hostActions = new Multiplayer.ServerHostActions(host);
-        var commands = host.Modding.WorldExtensions?.Commands;
-        _hub = ServerHubHost.Start(host.GameOptions, () => host.Modding.Mods?.Mods ?? [], commands, ServerParity, hostActions);
+        var commands = Meitou.Simulation.Modding.CommandLoader.Commands;
+        _hub = ServerHubHost.Start(host.GameOptions, null, commands, ServerParity, hostActions);
         host.ServerHub = _hub;
         if (_hub is null) return;
 
@@ -215,7 +215,7 @@ sealed class HeadlessGameLoop(GameHost host)
     int? LoadWorld()
     {
         // The game's methods compiled ahead (with code mods: once they are initialized), as the rendered loops do.
-        if (!host.GameOptions.NoPrecompile) host.Modding.StartWarmup();
+        if (!host.GameOptions.NoPrecompile) host.Runtime.StartWarmup();
         if (host.LoadScene is { } readScene)
         {
             if (readScene() is not { } scene) return 1;
@@ -451,7 +451,7 @@ sealed class HeadlessGameLoop(GameHost host)
 
         if (host.LocalWorld is { } clockWorld) _clockPolicy?.Apply(clockWorld, host.Session.Simulation, host.Transitions.Covered ? 0 : dt, host.Session.TickMs);
 
-        bool hasMods = host.Modding.Mods is not null || host.Modding.Lua is { HasRunningMods: true };
+        bool hasMods = Meitou.Game.Modding.ModLoader.Mods.Length > 0 || host.Runtime.Mods.Frames.Count > 0;
         if (host.Session is WorldSession local)
         {
             local.PublishPrevious = false;
@@ -495,7 +495,7 @@ sealed class HeadlessGameLoop(GameHost host)
         host.CameraSync.ApplyCamera(host.Session.CameraAt());
 
         // The code mods' camera modifiers (docs/modding.md "Camera modifiers"): no cinema, photo mode or camera effects without a renderer.
-        if (!host.TitleScreen.TitleVisible && host.Modding?.Mods?.CameraModifiers is { Any: true } cameraMods)
+        if (!host.TitleScreen.TitleVisible && host.Runtime.Mods.CameraModifiers is { Any: true } cameraMods)
         {
             bool free = host.Session.Camera.IsFree;
             cameraMods.Apply(host.Camera, dt, free, isCinemaActive: false, isPhotoModeActive: false, cinematicView: free);
@@ -533,7 +533,7 @@ sealed class HeadlessGameLoop(GameHost host)
         }
         if (host.Player.CharacterEditor.EditorOpen)
         {
-            host.Modding.UpdateModsEditorFrame();
+            host.Runtime.UpdateModsEditorFrame();
             return;
         }
 
@@ -549,7 +549,7 @@ sealed class HeadlessGameLoop(GameHost host)
         }
 
         host.FrameRunner.FeedFrameClocks();
-        host.Modding.UpdateModsFrame();
+        host.Runtime.UpdateModsFrame();
         host.WeatherFeed.UpdateWeatherSource();
         StepWeather();
         StepEffects();

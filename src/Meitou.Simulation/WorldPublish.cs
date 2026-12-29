@@ -6,6 +6,7 @@ using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Publishing;
@@ -193,7 +194,7 @@ public sealed partial class World
     /// <param name="Combat">The fights.</param>
     /// <param name="BodyConstants">The body system's constants.</param>
     /// <param name="Population">The population data.</param>
-    /// <param name="ModJobs">The code mods' job types and their names (<see cref="SimulationExtensions.JobTypes"/>; null: none), for the Goal
+    /// <param name="ModJobs">The code mods' job types and their names (<see cref="JobLoader.NamesByType"/>), for the Goal
     /// line.</param>
     /// <param name="Player">The player system (for unstuck progress bars; null when absent).</param>
     internal readonly record struct PublishFacts(AggroSystem? Aggro, Dialogue.DialogueSystem? Talk, Combat.CombatSystem? Combat,
@@ -362,7 +363,7 @@ public sealed partial class World
         var population = SystemOf<PopulationSystem>()?.Data;
 
         return new PublishFacts(SystemOf<AggroSystem>(), SystemOf<Dialogue.DialogueSystem>(), SystemOf<Combat.CombatSystem>(), bodies?.Constants,
-            population, Extensions()?.JobTypes, SystemOf<PlayerSystem>());
+            population, JobLoader.NamesByType, SystemOf<PlayerSystem>());
     }
 
     /// <summary>
@@ -1764,7 +1765,7 @@ public sealed partial class World
     /// single player's world has nobody to send them to.
     /// </summary>
     IReadOnlyList<Network.ModExtraBlob> ModExtrasOf(IReadOnlyList<object> extras) =>
-        Settings.Server is null || extras.Count == 0 ? [] : Extensions()?.SnapshotExtras.Encode(extras) ?? [];
+        Settings.Server is null || extras.Count == 0 ? [] : SnapshotExtraLoader.Extras.Encode(extras);
 
     /// <summary>
     /// Where the character in <paramref name="slot"/> is drawn (<see cref="DrawnPosition"/> of its position as of the last tick): what the

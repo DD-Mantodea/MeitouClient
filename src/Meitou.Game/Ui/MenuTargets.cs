@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Items;
 
@@ -46,7 +46,7 @@ public enum UiMenuTargetKind
     Furniture,
 
     /// <summary>
-    /// A code mod's object in the world (<see cref="Modding.ModContext.AddWorldObjects"/>): <see cref="UiMenuTarget.Id"/> is the mod's own id of it,
+    /// A code mod's object in the world (<see cref="Runtime.ModContext.AddWorldObjects"/>): <see cref="UiMenuTarget.Id"/> is the mod's own id of it,
     /// <see cref="UiMenuTarget.Record"/> the mod's id.
     /// </summary>
     ModObject,
@@ -275,3 +275,4 @@ sealed class MenuRowOverrides
         Visible = later.Visible ?? earlier?.Visible,
     };
 }
+

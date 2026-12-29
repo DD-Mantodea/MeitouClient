@@ -3,6 +3,7 @@ using Meitou.Data.World;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation.Ai;
 
@@ -81,7 +82,7 @@ sealed class IdleSeatPolicy : IHookHolder
             if (table.Cold(i) is not { OperateSite: { } site } cold) continue;
 
             _operators.Add(site);
-            if (cold.Running is { } run && (int)run.Row >= SimulationExtensions.FirstModCode) _modOperators.Add(site);
+        if (cold.Running is { } run && (int)run.Row >= ModCode.FirstModCode) _modOperators.Add(site);
             if (sharedSeats) world.Furniture.ReserveOperatorSeat(world, i, site);
 
             // A hauler filling inputs holds the seat but takes no working place.

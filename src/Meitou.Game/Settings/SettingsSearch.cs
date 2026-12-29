@@ -1,8 +1,8 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Ui;
 using Meitou.Game.Host.Input;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Settings;
 
@@ -328,3 +328,4 @@ sealed class SettingsSearch(SettingsMenu menu)
 
     #endregion
 }
+

@@ -12,6 +12,7 @@ using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
@@ -220,7 +221,7 @@ public sealed class TownSharedSeatTests
         // Explicit player 1 takes the free spot (other node) WITHOUT evicting member 0!
         var p1 = world.Characters.Spawn(new CharacterHot { Position = BenchAt + new Vector3(4, 0, 2), Health = 100, WalkSpeed = 15, MaxSpeed = 40 },
             new CharacterCold { Name = "P1", Race = Human, Stats = new(), Medical = MedicalState.Create(Human, 50), Inventory = new(), IsPlayer = true, Faction = 0 }, 0);
-        Assert.Equal(SeatAnswer.Seated, prod.SitOn(world, p1.Slot, bench.Id, (TaskType)SimulationExtensions.FirstModCode, TaskSource.Goal));
+        Assert.Equal(SeatAnswer.Seated, prod.SitOn(world, p1.Slot, bench.Id, (TaskType)ModCode.FirstModCode, TaskSource.Goal));
         Assert.Equal(m0Node, world.Characters.Cold(members[0].Slot)!.Ai!.SitHold?.Node);
         int p1Node = world.Furniture.HeldNodeOf(bench.Id, p1);
         Assert.True(p1Node >= 0 && p1Node != m0Node);
@@ -230,7 +231,7 @@ public sealed class TownSharedSeatTests
         var p2 = world.Characters.Spawn(new CharacterHot { Position = BenchAt + new Vector3(-4, 0, 2), Health = 100, WalkSpeed = 15, MaxSpeed = 40 },
             new CharacterCold { Name = "P2", Race = Human, Stats = new(), Medical = MedicalState.Create(Human, 50), Inventory = new(), IsPlayer = true, Faction = 0 }, 0);
         Assert.Equal(SeatAnswer.Seated, prod.CanSit(world, p2.Slot, bench.Id));
-        Assert.Equal(SeatAnswer.Seated, prod.SitOn(world, p2.Slot, bench.Id, (TaskType)SimulationExtensions.FirstModCode, TaskSource.Goal));
+        Assert.Equal(SeatAnswer.Seated, prod.SitOn(world, p2.Slot, bench.Id, (TaskType)ModCode.FirstModCode, TaskSource.Goal));
 
         Assert.Null(world.Characters.Cold(members[0].Slot)!.Ai!.SitHold);
         Assert.Equal(p1Node, world.Furniture.HeldNodeOf(bench.Id, p1));

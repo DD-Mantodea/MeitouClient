@@ -1,6 +1,6 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Meitou.Game.Host;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Multiplayer;
 
@@ -145,3 +145,4 @@ sealed class RuledModSettings
         _seen.Remove(setting);
     }
 }
+

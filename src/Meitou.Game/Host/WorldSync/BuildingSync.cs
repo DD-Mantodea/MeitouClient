@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Data.Gameplay.Combat;
 using Meitou.Data.Gameplay.Construction;
@@ -501,7 +501,7 @@ sealed class BuildingSync(GameHost host)
         host.FarmCrops.ForgetFarms();
         if (!keepNav && _navBuildings.Count > 0) host.Nav?.UpdateRuntimeBuildings(_navBuildings, []);
         _navBuildings.Clear();
-        host.Modding.Mods?.Navigation.Forget();
+        host.Runtime.Mods?.Navigation.Forget();
         ShownBuildings.Clear();
         _constructionLook.Clear();
         _buildingsRevision = -1;
@@ -842,8 +842,8 @@ sealed class BuildingSync(GameHost host)
             ParentFloor = ParentFloorFor,
             Readout = Readout,
             Foreign = OtherPlayersBuilding,
-            Waive = host.Modding.Mods is { HasPlacementRules: true } waivers ? (q, failure) => waivers.WaivePlacement(Ask(q), failure) : null,
-            Refuse = host.Modding.Mods is { HasPlacementRules: true } refusers ? q => refusers.RefusePlacement(Ask(q)) : null,
+            Waive = host.Runtime.Mods is { HasPlacementRules: true } waivers ? (q, failure) => waivers.WaivePlacement(Ask(q), failure) : null,
+            Refuse = host.Runtime.Mods is { HasPlacementRules: true } refusers ? q => refusers.RefusePlacement(Ask(q)) : null,
             RoadBlocked = at => host.Session.CurrentSnapshot.Rules.NoRoadBuilding
                 && host.PopData?.Roads?.TooCloseToRoad(at, PlacementRules.RoadBlockMargin) == true,
         };
@@ -852,7 +852,7 @@ sealed class BuildingSync(GameHost host)
     /// <summary>
     /// What the mods' placement rules are asked about a ghost (docs/modding.md "Placement rules").
     /// </summary>
-    static Modding.PlacementAsk Ask(Building.PlacementQuery q) =>
+    static Runtime.PlacementAsk Ask(Building.PlacementQuery q) =>
         new(q.Building, q.Position, q.Yaw, q.On?.Building ?? q.SnappedOn?.Id, q.Floor, q.WallPiece)
         {
             Carrier = q.Carrier,
@@ -1621,3 +1621,4 @@ sealed class BuildingSync(GameHost host)
         }
     }
 }
+

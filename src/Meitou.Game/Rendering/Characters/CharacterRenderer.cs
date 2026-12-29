@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -13,7 +13,7 @@ using Meitou.Game.Rendering.Frame;
 using Meitou.Game.Rendering.Gpu;
 using Meitou.Game.Rendering.Objects;
 using Meitou.Game.Rendering.Profiling;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Vk = Silk.NET.Vulkan;
 
 namespace Meitou.Game.Rendering.Characters;
@@ -3063,3 +3063,4 @@ internal sealed unsafe partial class CharacterRenderer : IDisposable
         DisposeIcons();
     }
 }
+

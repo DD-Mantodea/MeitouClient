@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Meitou.Data;
@@ -243,7 +243,7 @@ sealed class GroundSplashes(GameHost host)
     }
 
     /// <summary>
-    /// The particle system of the dry ground's dust at <paramref name="at"/> (a code mod's lookup, <see cref="Modding.ModContext.GroundEffect"/>):
+    /// The particle system of the dry ground's dust at <paramref name="at"/> (a code mod's lookup, <see cref="Runtime.ModContext.GroundEffect"/>):
     /// the ground type's there, as a footstep on it kicks up. Null under water, on a building's floor, where the ground has none, with the Dry
     /// ground effect off or before the ground maps load.
     /// </summary>
@@ -573,3 +573,4 @@ sealed class GroundSplashes(GameHost host)
         return systems;
     }
 }
+

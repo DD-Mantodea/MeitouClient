@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Meitou.Data.World;
@@ -9,7 +9,7 @@ using Meitou.Game.Rendering.Gpu;
 using Meitou.Game.Rendering.Terrain;
 using Meitou.Simulation;
 using Meitou.Simulation.Session;
-using static Meitou.Modding.FiniteVectors;
+using static Meitou.Game.Runtime.FiniteVectors;
 
 namespace Meitou.Game.Effects;
 
@@ -250,7 +250,7 @@ sealed class GroundTrails(GameHost host)
     }
 
     /// <summary>
-    /// A mod's mark in the ground under <paramref name="at"/> (<see cref="Modding.ModContext.PressGround"/>), made as a character's is
+    /// A mod's mark in the ground under <paramref name="at"/> (<see cref="Runtime.ModContext.PressGround"/>), made as a character's is
     /// (<see cref="Press"/>); false when it was not. The mods' frame comes after <see cref="UpdateTrails"/> and before the marks are drawn.
     /// </summary>
     internal bool PressGround(Vector3 at, Vector2 along, float length, float width, float depth, TrailKind kind)
@@ -858,3 +858,4 @@ sealed class GroundTrails(GameHost host)
 
     #endregion
 }
+

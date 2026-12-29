@@ -1,9 +1,9 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Ui;
 using Meitou.Game.Ui.Kit;
 using Meitou.Localisation;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Ui.Hud;
 
@@ -1030,3 +1030,4 @@ internal sealed class HudEditOverlay
 
     #endregion
 }
+

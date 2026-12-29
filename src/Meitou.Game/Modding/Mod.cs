@@ -79,6 +79,7 @@ public class Mod
     {
         Unload();
 
+        SystemLoader.OnModUnload(this);
         foreach (IModLoadable loadable in GetContent().Reverse())
             loadable.Unload();
 

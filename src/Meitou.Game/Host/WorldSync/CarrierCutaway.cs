@@ -1,11 +1,11 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Carriers;
 
 namespace Meitou.Game.Host.WorldSync;
 
 /// <summary>
-/// The carriers cut away from view (<see cref="Modding.ModFrame.HiddenCarriers"/>, docs/modding.md "Interior view and camera"): what stands on
+/// The carriers cut away from view (<see cref="Runtime.ModFrame.HiddenCarriers"/>, docs/modding.md "Interior view and camera"): what stands on
 /// their floors is treated as what stands above a building's shown floor (<see cref="InteriorView.FloorAboveViewed"/>). Each mod holds its own set,
 /// the hidden carriers are their union; a faulted mod loses its set and another world clears them all (through <see cref="InteriorView"/>'s holds).
 /// </summary>
@@ -168,3 +168,4 @@ sealed class CarrierCutaway
         return false;
     }
 }
+

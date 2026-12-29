@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Meitou.Data.Ui;
@@ -11,7 +11,7 @@ using Meitou.Game.Rendering.Post;
 using Meitou.Game.Rendering.Terrain;
 using Meitou.Game.Settings;
 using Meitou.Game.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation.Session;
 
 namespace Meitou.Game;
@@ -3088,3 +3088,4 @@ sealed class SettingsMenu(PlayerInterface player, SettingsPanel values, InputBin
 
     #endregion
 }
+

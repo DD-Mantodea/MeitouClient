@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Meitou.Content;
 using Meitou.Game.Host;
 using Meitou.Game.Multiplayer;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Tests.Modding;
 
@@ -32,18 +32,10 @@ public sealed class ServerWideSettingsTests
     /// </summary>
     static ModSettingsGroup Group(RecruitSettings? settings = null)
     {
-        var group = Context().AddSettings(settings ?? new RecruitSettings());
+        var group = new ModSettingsGroup("recruits", "Recruits", settings ?? new RecruitSettings());
         group.MakeServerWide("Difficulty");
         return group;
     }
-
-    /// <summary>
-    /// A mod context for the mod <c>recruits</c>.
-    /// </summary>
-    static ModContext Context() =>
-        new(new LoadedMod(new ModInfo("Recruits", "mods/Recruits/Recruits.mod", ModSource.Local),
-                new CodeModManifest("recruits", ModApi.Version, ["Recruits.dll"], "Recruits.Mod")),
-            new ModRegistry(), null!, null!, () => null, null);
 
     /// <summary>
     /// On a client a player who is neither host nor admin cannot change a ruled setting: it goes back to the server's at once. The host's change

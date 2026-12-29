@@ -1,10 +1,10 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Save;
 using Meitou.Data.Textures;
 using Meitou.Data.Ui;
 using Meitou.Game.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Title;
 

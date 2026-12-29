@@ -9,7 +9,7 @@ using Meitou.Game.Rendering.Terrain;
 using Meitou.Game.Scenarios;
 using Meitou.Game.Settings;
 using Meitou.Game.Title;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Steam;
 
 namespace Meitou.Game.Host;
@@ -19,6 +19,11 @@ namespace Meitou.Game.Host;
 /// </summary>
 static class Program
 {
+    /// <summary>
+    /// Loads the merged game database without running the removed legacy data-phase mod loader.
+    /// </summary>
+    static Data.GameDatabase LoadGameData(GameInstall install) => Data.GameDatabase.Load(Data.LoadOrder.FromInstall(install));
+
     /// <summary>
     /// The launcher's preset detection (<see cref="HardwareProbe"/>), named in the settings schema.
     /// </summary>
@@ -406,16 +411,13 @@ static class Program
         if (game.Duel && PlaceDuel(game, rest, world) is { } duelExit) return duelExit;
         if (game.Battle is not null) PlaceBattle(game, rest, world);
 
-        // The game data is read with the code mods' data phase (docs/modding.md "Data phase").
-        var dataPhase = new ModDataPhase(install, includeServerOnly: game.Connect is null && game.Bots == 0,
-            pluginsDirectory: game.EffectivePluginsDir());
         Data.GameDatabase? db = null;
         Data.Gameplay.NewGameStart? start = null;
-        if ((game.ListStarts || game.NewGame) && PrepareNewGame(install, dataPhase, game, rest, world, out db, out start) is { } startExit)
+        if ((game.ListStarts || game.NewGame) && PrepareNewGame(install, game, rest, world, out db, out start) is { } startExit)
             return startExit;
         if (LoadStartSave(game, world, out var save) is { } loadExit) return loadExit;
         Replica.ReplicaConnection? replica = null;
-        if (game.Connect is not null && Replica.ReplicaStart.Connect(install, game, dataPhase, world, out db, out replica) is { } connectExit)
+        if (game.Connect is not null && Replica.ReplicaStart.Connect(install, game, world, out db, out replica) is { } connectExit)
             return Multiplayer.GameRelaunch.ReturnToTitle(game, world, connectExit, Replica.ReplicaStart.Failure);
 
         // Interactive: the host reads the world behind its loading screen (docs/engine.md "Loading"); a picture reads it first.
@@ -423,16 +425,16 @@ static class Program
         {
             var sceneHost = new GameHost(install, null!, new AssetLocator(install), world, game, config, start)
             {
-                StartSave = save, Splash = splash, DataPhase = dataPhase, Replica = replica,
-                LoadScene = () => WorldFrame.Load(install, world, db, dataPhase.LoadData),
+                StartSave = save, Splash = splash, Replica = replica,
+                LoadScene = () => WorldFrame.Load(install, world, db, () => LoadGameData(install)),
             };
             return RunGame(sceneHost);
         }
-        using var scene = WorldFrame.Load(install, world, db, dataPhase.LoadData);
+        using var scene = WorldFrame.Load(install, world, db, () => LoadGameData(install));
         if (scene is null) return 1;
         return RunGame(new GameHost(install, scene, new AssetLocator(install), world, game, config, start)
         {
-            StartSave = save, DataPhase = dataPhase, Replica = replica,
+            StartSave = save, Replica = replica,
         });
     }
 
@@ -488,8 +490,7 @@ static class Program
     /// </summary>
     static int RunGraphicsStudio(GameInstall install, GameOptions game, string[] rest, WorldOptions world, UserConfig config, SplashWindow? splash)
     {
-        var dataPhase = new ModDataPhase(install, includeServerOnly: true, pluginsDirectory: game.EffectivePluginsDir());
-        var db = dataPhase.LoadData();
+        var db = LoadGameData(install);
         Rendering.Frame.PbrMaterialMode.Configure(install, db);
         if (game.GraphicsStudio is "pbr" or "asset") Rendering.Frame.PbrMaterialMode.MarkObjectPbr();
         game.NoPopulation = true;
@@ -514,7 +515,7 @@ static class Program
         float studioTargetY = stress ? Scenarios.GraphicsStudio.StressCameraTargetY : Scenarios.GraphicsStudio.CameraTargetY;
         flat.Focus = new Vector3(0, flat.FlatHeight + Scenarios.GraphicsStudio.FloorLift + studioTargetY, 0);
         flat.Objects = Rendering.Objects.WorldObjects.Stage(install, db, []);
-        return RunGame(new GameHost(install, flat, new AssetLocator(install), world, game, config, null) { Splash = splash, DataPhase = dataPhase });
+        return RunGame(new GameHost(install, flat, new AssetLocator(install), world, game, config, null) { Splash = splash });
     }
 
     /// <summary>
@@ -524,8 +525,7 @@ static class Program
     {
         // The animation sandbox: no world, a flat floor (docs/simulation.md "Sandbox"). The real game data is still loaded for the characters and
         // animations.
-        var dataPhase = new ModDataPhase(install, includeServerOnly: true, pluginsDirectory: game.EffectivePluginsDir());
-        var db = dataPhase.LoadData();
+        var db = LoadGameData(install);
         Rendering.Frame.PbrMaterialMode.Configure(install, db);
         (world.NoTextures, world.NoObjects, world.NoFoliage, world.NoWater, world.NoFogFeatures,
             world.WaterReflection, world.DistantZones) = (true, true, true, true, true, 0, 0);
@@ -537,7 +537,7 @@ static class Program
         world.Pitch ??= 22;
         world.Yaw ??= 35;
         using var flat = WorldFrame.LoadFlat(world, db);
-        return RunGame(new GameHost(install, flat, new AssetLocator(install), world, game, config, null) { Splash = splash, DataPhase = dataPhase });
+        return RunGame(new GameHost(install, flat, new AssetLocator(install), world, game, config, null) { Splash = splash });
     }
 
     /// <summary>
@@ -604,10 +604,10 @@ static class Program
     /// <c>--list-starts</c> and <c>--new-game</c>: loads the game data and either lists the starts or finds the chosen one and puts the world
     /// round its place; an exit code when the run ends here.
     /// </summary>
-    static int? PrepareNewGame(GameInstall install, ModDataPhase dataPhase, GameOptions game, string[] rest, WorldOptions world,
+    static int? PrepareNewGame(GameInstall install, GameOptions game, string[] rest, WorldOptions world,
         out Data.GameDatabase? db, out Data.Gameplay.NewGameStart? start)
     {
-        db = dataPhase.LoadData();
+        db = LoadGameData(install);
         var starts = Data.Gameplay.NewGameStart.LoadAll(db);
         start = null;
         if (game.ListStarts)

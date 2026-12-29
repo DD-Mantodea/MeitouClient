@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json;
 using Meitou.Game.Rendering.Frame;
 using Meitou.Game.Rendering.Gpu;
@@ -19,16 +19,16 @@ sealed class AgentChannel(GameHost host)
     internal bool HiddenByPlayer;
 
     /// <summary>
-    /// The whole interface hidden, by the player or by a mod (<see cref="Modding.ModInterface.HoldHidden"/>). Showing it is the player's word: it
+    /// The whole interface hidden, by the player or by a mod (<see cref="Runtime.ModInterface.HoldHidden"/>). Showing it is the player's word: it
     /// drops the mods' holds.
     /// </summary>
     internal bool InterfaceHidden
     {
-        get => HiddenByPlayer || host.Modding.Mods?.HiddenHolds.Any == true;
+        get => HiddenByPlayer || host.Runtime.Mods?.HiddenHolds.Any == true;
         set
         {
             HiddenByPlayer = value;
-            if (!value) host.Modding.Mods?.HiddenHolds.Drop();
+            if (!value) host.Runtime.Mods?.HiddenHolds.Drop();
         }
     }
 

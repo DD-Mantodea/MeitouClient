@@ -1,5 +1,6 @@
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Production;
 using Meitou.Simulation.Replication;
 
@@ -17,7 +18,7 @@ public class CommandWireTests
     [Fact]
     public void A_joined_players_offered_mod_job_is_read()
     {
-        var type = (TaskType)(SimulationExtensions.FirstModCode + 4221);
+        var type = (TaskType)(ModCode.FirstModCode + 4221);
 
         Assert.True(Decode(new AddJob([new CharacterId(3, 1)], type, "desk") { Tick = 7 }, seat: 2, out var command, out string? error), error);
 
@@ -33,7 +34,7 @@ public class CommandWireTests
     [Fact]
     public void A_task_type_that_is_neither_the_games_nor_a_mods_is_refused()
     {
-        var type = (TaskType)(SimulationExtensions.FirstModCode - 1);
+        var type = (TaskType)(ModCode.FirstModCode - 1);
         Assert.False(Enum.IsDefined(type));
 
         Assert.False(Decode(new AddJob([new CharacterId(3, 1)], type, "desk") { Tick = 7 }, seat: 2, out _, out string? error));

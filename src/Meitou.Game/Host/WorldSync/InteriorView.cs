@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Numerics;
 using Meitou.Data.World;
 using Meitou.Simulation;
@@ -94,7 +94,7 @@ sealed partial class InteriorView(GameHost host)
     /// </summary>
     readonly List<InteriorVolume> _toOpen = [];
     /// <summary>
-    /// The carriers the mods cut away from view (<see cref="Modding.ModFrame.HiddenCarriers"/>): what stands on their floors is treated as what
+    /// The carriers the mods cut away from view (<see cref="Runtime.ModFrame.HiddenCarriers"/>): what stands on their floors is treated as what
     /// stands above a building's shown floor.
     /// </summary>
     internal readonly CarrierCutaway Carriers = new();

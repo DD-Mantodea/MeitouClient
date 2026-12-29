@@ -1,4 +1,4 @@
-using Meitou.Game.Rendering.Characters;
+﻿using Meitou.Game.Rendering.Characters;
 using Meitou.Game.Rendering.Frame;
 using Meitou.Game.Rendering.Profiling;
 
@@ -18,14 +18,14 @@ sealed class WorldFrameRunner(GameHost host)
     /// </summary>
     internal void DrawWorld(int width, int height)
     {
-        host.Modding.ApplyGraphicsOverrides();
+        host.Runtime.ApplyGraphicsOverrides();
         try
         {
             DrawWorldFrame(width, height);
         }
         finally
         {
-            host.Modding.RestoreGraphicsOverrides();
+            host.Runtime.RestoreGraphicsOverrides();
         }
     }
 
@@ -35,7 +35,7 @@ sealed class WorldFrameRunner(GameHost host)
     /// </summary>
     internal void DrawTitleStage(int width, int height)
     {
-        host.Modding.ApplyGraphicsOverrides();
+        host.Runtime.ApplyGraphicsOverrides();
         try
         {
             SyncPreviewLook();
@@ -46,7 +46,7 @@ sealed class WorldFrameRunner(GameHost host)
         }
         finally
         {
-            host.Modding.RestoreGraphicsOverrides();
+            host.Runtime.RestoreGraphicsOverrides();
         }
     }
 
@@ -90,7 +90,7 @@ sealed class WorldFrameRunner(GameHost host)
         }
         if (host.Player.CharacterEditor.EditorOpen)
         {
-            host.Modding.UpdateModsEditorFrame();
+            host.Runtime.UpdateModsEditorFrame();
             host.Interiors.ClearSurfaceHide();
             host.CharacterEditor.Bar.DrawEditorScene(width, height);
             return;
@@ -194,7 +194,7 @@ sealed class WorldFrameRunner(GameHost host)
         host.Wakes.UpdateWakes();
         host.GrassBenders.UpdateGrassBenders();
         host.Splashes.UpdateSplashes(aspect);
-        host.Modding.UpdateModsFrame();
+        host.Runtime.UpdateModsFrame();
         StageClock.Lap(StageClock.Blood, "blood marks");
 
         host.Birds.UpdateBirds(aspect);
@@ -320,3 +320,4 @@ sealed class WorldFrameRunner(GameHost host)
 
     #endregion
 }
+

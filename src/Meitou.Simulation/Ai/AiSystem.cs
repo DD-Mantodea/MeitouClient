@@ -7,6 +7,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.World;
 using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Player;
@@ -219,10 +220,8 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     Locks.LockSystem? _locks;
 
     /// <summary>
-    /// What the code mods add (their goal and job types, docs/modding.md "Chooser goals and jobs"); null: none. Set before the world is made.
+    /// Think periods a character weighs an engine or mod goal at 0 after its start was refused (<see cref="AiMind.Backoffs"/>).
     /// </summary>
-    public SimulationExtensions? Extensions { get; set; }
-
     /// <summary>
     /// Think periods a character weighs an engine or mod goal at 0 after its start was refused (<see cref="AiMind.Backoffs"/>).
     /// </summary>
@@ -988,7 +987,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// record's name.
     /// </summary>
     static string GoalText(AiGoal goal) =>
-        (int)goal.Task.Type >= SimulationExtensions.FirstModCode && goal.Task.Name.Length > 0 ? goal.Task.Name : TaskBehaviours.Text(goal.Task.Type);
+            (int)goal.Task.Type >= ModCode.FirstModCode && goal.Task.Name.Length > 0 ? goal.Task.Name : TaskBehaviours.Text(goal.Task.Type);
 
     /// <summary>
     /// Whether the AI runs the character now: it has a mind and nothing else holds it (a fight it did not start, a flight its goal did not start, an
@@ -4872,7 +4871,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         if (board.TakeEnded() is { Package: { ContractEndTalk: { } talk } ended, Target: var employer } && !squad.Leader.IsNone)
         {
             world.Defer(new Dialogue.DialogueEvent(squad.Leader, employer, Dialogue.DialogueSystem.ContractJobEnded, talk)
-                { Tick = world.Tick + 1, EndedContract = ended.Id });
+            { Tick = world.Tick + 1, EndedContract = ended.Id });
         }
 
         board.Crowd.Clear();

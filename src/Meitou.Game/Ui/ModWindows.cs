@@ -1,6 +1,6 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Data.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Ui;
 
@@ -99,3 +99,4 @@ sealed class ModWindows(PlayerInterface player)
         Close(screen);
     }
 }
+

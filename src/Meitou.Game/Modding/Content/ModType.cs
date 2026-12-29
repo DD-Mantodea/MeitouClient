@@ -30,7 +30,7 @@ public abstract class ModType : IModLoadable, IModType
 
     protected abstract void Register();
 
-    public virtual void SetupContent() { }
+    public virtual void SetupContent() => SetStaticDefaults();
 
     public virtual void SetStaticDefaults() { }
 

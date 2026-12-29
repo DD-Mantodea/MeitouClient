@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Game.Host;
 using Meitou.Game.Host.WorldSync;
@@ -700,7 +700,7 @@ sealed class ScreenshotScenes(GameHost host)
         var menu = new SettingsMenu(host.Player, values, host.Session.Bindings, () => { },
             new Slider("Frame limit", 0, 360, () => 150, _ => { }, "0"),
             new UserConfig())
-        { NoDiskWrites = true, ModFolders = host.Modding.EnabledModFolders };
+        { NoDiskWrites = true, ModFolders = host.Runtime.EnabledModFolders };
 
         void Capture(string path)
         {
@@ -771,7 +771,7 @@ sealed class ScreenshotScenes(GameHost host)
         var menu = new SettingsMenu(host.Player, values, host.Session.Bindings, () => { },
             new Slider("Frame limit", 0, 360, () => 150, _ => { }, "0"),
             new UserConfig())
-        { NoDiskWrites = true, ModFolders = host.Modding.EnabledModFolders };
+        { NoDiskWrites = true, ModFolders = host.Runtime.EnabledModFolders };
         host.Player.SetUiMode(Data.Ui.UiMode.Meitou);
         int n = 0;
         void Shot(string name, int tab, Action? setup = null)

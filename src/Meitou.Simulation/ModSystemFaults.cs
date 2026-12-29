@@ -1,10 +1,11 @@
 using System.Collections.Concurrent;
 using Meitou.Content;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation;
 
 /// <summary>
-/// The world's tick systems made by a mod (<see cref="SimulationExtensions.FactoryOf"/>) and the ones stopped after a fault (docs/modding.md
+/// The world's tick systems made by a mod (<see cref="TickSystemLoader.FactoryOf"/>) and the ones stopped after a fault (docs/modding.md
 /// "Tick systems"): a phase of a mod system that throws is caught and logged once with the mod and the system's name, the player gets a notice
 /// (<see cref="TryTakeNotice"/>), the system's tick phases stop from the next serial step on (a parallel phase's other partitions still finish
 /// that phase; its effects of that tick are not applied), and the fault enters the state hash. Its task handlers, its registrations (task handlers,
@@ -59,7 +60,7 @@ sealed class ModSystemFaults
     /// </summary>
     public void Add(ITickSystem system)
     {
-        _factories.Add(SimulationExtensions.FactoryOf(system));
+        _factories.Add(TickSystemLoader.FactoryOf(system));
         Array.Resize(ref _states, _factories.Count);
     }
 

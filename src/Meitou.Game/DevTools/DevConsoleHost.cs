@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Fcs;
@@ -368,7 +368,7 @@ sealed class DevConsoleHost(GameHost host)
     /// </summary>
     void RegisterModConsoleCommands()
     {
-        foreach (var command in host.Modding.ModConsoleCommands)
+        foreach (var command in host.Runtime.ModConsoleCommands)
         {
             if (DevConsole.Has(command.Name))
             {
@@ -376,7 +376,7 @@ sealed class DevConsoleHost(GameHost host)
                 continue;
             }
 
-            Add(command.Name, command.Usage, $"{command.Help} [{command.Owner}]", (words, con) => host.Modding.ModConsoleRun(command, words, con));
+            Add(command.Name, command.Usage, $"{command.Help} [{command.Owner}]", (words, con) => host.Runtime.ModConsoleRun(command, words, con));
         }
     }
 
@@ -1239,3 +1239,4 @@ sealed class DevConsoleHost(GameHost host)
         Report(con, host.DebugMenu.DebugApply(DebugMenu.DebugRow.UnlockResearch, ""));
     }
 }
+

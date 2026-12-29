@@ -7,7 +7,7 @@ using Meitou.Game.DevTools.Benchmark;
 using Meitou.Game.Effects;
 using Meitou.Game.Settings;
 using Meitou.Game.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation.Movement.GroupTravel;
 
 namespace Meitou.Game.Host;
@@ -2663,3 +2663,4 @@ sealed class UserConfig
 
     #endregion
 }
+

@@ -1,12 +1,12 @@
-using Meitou.Data.World;
+﻿using Meitou.Data.World;
 using Meitou.Game.Host.Cameras;
 using Meitou.Simulation;
 
 namespace Meitou.Game.Host.WorldSync;
 
 /// <summary>
-/// Per-mod holds on the hidden surface and strategy camera limits (<see cref="Modding.ModFrame.HideSurfaceOutside"/>,
-/// <see cref="Modding.ModFrame.CameraBounds"/>, docs/modding.md "Interior view and camera"): each mod owns its own hold so two mods do not cancel
+/// Per-mod holds on the hidden surface and strategy camera limits (<see cref="Runtime.ModFrame.HideSurfaceOutside"/>,
+/// <see cref="Runtime.ModFrame.CameraBounds"/>, docs/modding.md "Interior view and camera"): each mod owns its own hold so two mods do not cancel
 /// each other, a faulted mod loses its holds, and loading another world clears them all.
 /// </summary>
 sealed partial class InteriorView
@@ -181,3 +181,4 @@ sealed partial class InteriorView
     /// </summary>
     internal InteriorVolume? InteriorAt(System.Numerics.Vector3 at) => host.ObjectSpace?.InteriorAt(at, InsideMargin);
 }
+

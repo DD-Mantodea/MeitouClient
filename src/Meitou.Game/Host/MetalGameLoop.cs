@@ -1920,7 +1920,7 @@ sealed class MetalGameLoop(GameHost host, Data.Gameplay.NewGameStart? start)
     /// </summary>
     void SaveSettings()
     {
-        host.Modding.FlushLuaSettings();
+        host.Runtime.FlushLuaSettings();
         SettingsLink.SaveDisplayChoices(host.Config, _display.VSync, ref _savedVSync, _fpsLimit, ref _initialFpsLimit,
             _display.MacWindow.FullScreenChosen, ref _runFullScreen);
         if (_upscaling.Enabled) host.Config.MetalRenderScale = _ctx.RenderScale;   // without the upscaler it renders by the division
@@ -3381,7 +3381,7 @@ sealed class MetalGameLoop(GameHost host, Data.Gameplay.NewGameStart? start)
         // The code mods' camera modifiers (docs/modding.md "Camera modifiers"). Metal draws the camera effects in every camera (it never sets
         // PostOptions.CinematicView), so a modifier's CinematicView only takes the near tree fade away here.
         bool modCinematicView = false;
-        if (!host.TitleScreen.TitleVisible && host.Modding?.Mods?.CameraModifiers is { Any: true } cameraMods)
+        if (!host.TitleScreen.TitleVisible && host.Runtime.Mods.CameraModifiers is { Any: true } cameraMods)
             modCinematicView = cameraMods.Apply(host.Camera, dt, host.Session.Camera.IsFree, _tourHolds, photo, false);
 
         // The near tree fade (FoliageNearFade): the gameplay camera only, not the free camera, a flight, a mod's cinematic view, photo mode or the
@@ -3587,7 +3587,7 @@ sealed class MetalGameLoop(GameHost host, Data.Gameplay.NewGameStart? start)
             _hud.Build.Gizmo.AddOutlines(_hud.Build, outlined);
             _hud.LevelEditorPanel.AddOutlines(outlined);
         }
-        if (outlines) host.Modding.AppendModOutlines(outlined);
+        if (outlines) host.Runtime.AppendModOutlines(outlined);
         host.Gpu.OutlinedBuildings = outlined;
         host.Gpu.HoverOutline = _hoverOutline;
     }
@@ -3685,7 +3685,7 @@ sealed class MetalGameLoop(GameHost host, Data.Gameplay.NewGameStart? start)
         host.Wakes.UpdateWakes();
         host.GrassBenders.UpdateGrassBenders();
         host.Splashes.UpdateSplashes(host.CameraSync.ViewAspect);
-        host.Modding.UpdateModsFrame();
+        host.Runtime.UpdateModsFrame();
         host.CustomStartPreview.SyncFrame();
     }
 

@@ -1,7 +1,7 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Game.Host.Input;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Factions;
@@ -212,3 +212,4 @@ sealed class FormationInput(PlayerInterface player)
         return radius * (character.Scale > 0 ? character.Scale : 1);
     }
 }
+

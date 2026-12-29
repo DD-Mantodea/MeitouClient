@@ -9,6 +9,7 @@ using Meitou.Data.World;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using SquadMemoryData = Meitou.Simulation.Dialogue.SquadMemoryData;
@@ -1508,7 +1509,7 @@ public static partial class SaveCapture
         // An NPC's job list too, while it has one (the original's records hold NPCs' 57 and 187, docs/game/ai-tasks.md "Perma-jobs").
         if ((orders || cold.Jobs.Count > 0) && sc.Ai is { } ai)
         {
-            var modJobs = world.SystemOf<PlayerSystem>()?.Extensions?.JobTypes;
+            var modJobs = JobLoader.NamesByType;
             PermaJobSave.Write(ai, cold, world.Buildings, buildings, who => HandOf(world, who), modJobs);
             DeferJobTargets(ai, cold, modJobs);
         }

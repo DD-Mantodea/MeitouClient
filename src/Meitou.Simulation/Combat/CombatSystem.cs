@@ -9,6 +9,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 
 namespace Meitou.Simulation.Combat;
@@ -272,22 +273,9 @@ public sealed partial class CombatSystem : ITickSystem, IStateHashed, ITaskOwner
     public FactionDeeds? Deeds { get; set; }
 
     /// <summary>
-    /// What the code mods add (their combat moves, <see cref="ModMove"/>); null: none. Set before the first tick.
-    /// </summary>
-    public SimulationExtensions? Extensions
-    {
-        get;
-        set
-        {
-            field = value;
-            _modMoves = value is { CombatMoves.Count: > 0 } mods ? new ModCombatMoves(mods.CombatMoves) : null;
-        }
-    }
-
-    /// <summary>
     /// The mods' combat moves with this world's faults; null without any.
     /// </summary>
-    ModCombatMoves? _modMoves;
+    ModCombatMoves? _modMoves = CombatMoveLoader.Any ? new ModCombatMoves(CombatMoveLoader.All) : null;
 
     /// <summary>
     /// The crime system the player's assaults and hits on the police are reported to (null: no crimes).
@@ -392,7 +380,7 @@ public sealed partial class CombatSystem : ITickSystem, IStateHashed, ITaskOwner
     }
 
     /// <summary>
-    /// The first mod's move (<see cref="SimulationExtensions.CombatMoves"/>) for a character the combat system holds in no move or reaction of its
+    /// The first mod's move from <see cref="CombatMoveLoader"/> for a character the combat system holds in no move or reaction of its
     /// own (not attacking, blocking, dodging, stunned, stumbling or down, as of the last finished tick); null without one. Parallel-safe.
     /// </summary>
     public CombatMove? ModMove(World world, CharacterId id, long tick)

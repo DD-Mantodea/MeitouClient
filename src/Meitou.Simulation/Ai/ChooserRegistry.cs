@@ -1,5 +1,6 @@
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation.Ai;
 
@@ -21,11 +22,6 @@ public interface IChooserOwner
 /// </summary>
 public sealed class ChooserRegistry
 {
-    /// <summary>
-    /// The types the mods claimed (null: none).
-    /// </summary>
-    readonly SimulationExtensions? _extensions;
-
     /// <summary>
     /// The world's chooser host, which keeps the job contributors.
     /// </summary>
@@ -89,10 +85,10 @@ public sealed class ChooserRegistry
     /// <summary>
     /// A registry for one system's registration.
     /// </summary>
-    internal ChooserRegistry(SimulationExtensions? extensions, DecisionSystem decisions, List<ModGoalClaim> goals, string? mod, int system,
+    internal ChooserRegistry(DecisionSystem decisions, List<ModGoalClaim> goals, string? mod, int system,
         bool goalsOpen, ITickSystem? owner = null)
     {
-        (_extensions, _decisions, _goals, _mod, _system, _goalsOpen, _owner) = (extensions, decisions, goals, mod, system, goalsOpen, owner);
+        (_decisions, _goals, _mod, _system, _goalsOpen, _owner) = (decisions, goals, mod, system, goalsOpen, owner);
     }
 
     /// <summary>
@@ -159,13 +155,13 @@ public sealed class ChooserRegistry
     /// made, <paramref name="goalsOpen"/>) into <paramref name="goals"/> and the world's chooser host. A throw drops what that system registered and
     /// is logged; a mod's system is also stopped, with the player's notice, as for a throw of one of its phases (<see cref="ModSystemFaults.Fault"/>).
     /// </summary>
-    internal static void Collect(World world, ITickSystem system, int index, SimulationExtensions? extensions, List<ModGoalClaim> goals,
+    internal static void Collect(World world, ITickSystem system, int index, List<ModGoalClaim> goals,
         bool goalsOpen)
     {
         if (system is not IChooserOwner owner) return;
 
-        var factory = SimulationExtensions.FactoryOf(system);
-        var registry = new ChooserRegistry(extensions, world.Decisions, goals, factory?.Owner, index, goalsOpen, system);
+        var factory = TickSystemLoader.FactoryOf(system);
+        var registry = new ChooserRegistry(world.Decisions, goals, factory?.Owner, index, goalsOpen, system);
         try
         {
             registry.Run(owner);
@@ -215,7 +211,7 @@ public sealed class ChooserRegistry
     /// </summary>
     ModGoalType GoalClaim(TaskType type)
     {
-        if (_extensions?.GoalTypes.TryGetValue(type, out var claim) != true)
+        if (GoalLoader.ClaimOf(type) is not { } claim)
             throw new ArgumentException($"Goal type {(int)type} is not claimed (AddGoalType).", nameof(type));
         if (_mod is not null && claim!.Owner != _mod)
             throw new ArgumentException($"Goal type {(int)type} is claimed by mod '{claim.Owner}'.", nameof(type));
@@ -228,9 +224,9 @@ public sealed class ChooserRegistry
     /// </summary>
     void CheckJobClaim(TaskType type)
     {
-        if (_extensions?.JobTypes.ContainsKey(type) != true)
+        if (!JobLoader.NamesByType.ContainsKey(type))
             throw new ArgumentException($"Job type {(int)type} is not claimed (AddJobType).", nameof(type));
-        if (_mod is not null && _extensions.TaskOwners.GetValueOrDefault(type) is { } owner && owner != _mod)
+        if (_mod is not null && TaskTypeLoader.OwnerOf(type) is { } owner && owner != _mod)
             throw new ArgumentException($"Job type {(int)type} is claimed by mod '{owner}'.", nameof(type));
     }
 
@@ -345,8 +341,8 @@ public static class ModGoals
     static DutyGoals? GoalsOf(World world, TaskType type)
     {
         if (world.Characters.Phase == TablePhase.Parallel) throw new InvalidOperationException("Mod goals are read in the serial phases only.");
-        if ((int)type < SimulationExtensions.FirstModCode)
-            throw new ArgumentException($"Type {(int)type} is no mod goal type (from {SimulationExtensions.FirstModCode} up).", nameof(type));
+        if ((int)type < ModCode.FirstModCode)
+            throw new ArgumentException($"Type {(int)type} is no mod goal type (from {ModCode.FirstModCode} up).", nameof(type));
 
         return world.SystemOf<AiSystem>()?.Duties is { } goals && goals.IsMod(type) ? goals : null;
     }

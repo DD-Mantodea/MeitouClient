@@ -12,6 +12,7 @@ using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Player;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Towns;
 using StorageUse = Meitou.Simulation.Items.StorageUse;
@@ -56,7 +57,7 @@ public sealed partial class ProductionSystem
     /// </summary>
     void AddJobs(World world, AddJob add)
     {
-        if (world.SystemOf<PlayerSystem>()?.Extensions?.JobOffers.Find(o => o.Type == add.Type) is { } offer)
+        if (JobLoader.AllOffers.FirstOrDefault(o => o.Type == add.Type) is { } offer)
         {
             GiveOffered(world, add, offer);
             return;

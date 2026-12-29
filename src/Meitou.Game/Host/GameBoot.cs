@@ -14,8 +14,8 @@ using Meitou.Game.Rendering.Overlays;
 using Meitou.Game.Rendering.Particles;
 using Meitou.Game.Rendering.Upscalers;
 using Meitou.Game.Settings;
-using Meitou.Modding;
 using Meitou.Game.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Editing;
@@ -128,14 +128,12 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
             var boot = WorldBoot.Load(BootOptions(gameDb, heights, levels));
             KeepWorldContent(boot, levels);
 
-
-            host.Modding.StartMods(gameDb, boot.Data);
-
             var mods = Directory.GetFiles(".\\Mods", "*.kmod");
 
-            ModLoader.Load(mods);
+        ModLoader.Load(mods);
+        host.Runtime.AttachLoadedContent();
 
-            walkability = host.SimWalkability = boot.Walkability;
+        walkability = host.SimWalkability = boot.Walkability;
 
             constants = boot.Data.Bodies.Constants;
 
@@ -153,7 +151,6 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
             }
         }
 
-        host.Modding.StartDeferredWarmup();
         return (walkability, systems, constants);
     }
 
@@ -301,7 +298,6 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
         IWalkability walkability, InputBindings? bindings)
     {
         var bounds = (host.Scene.X0, host.Scene.Z0, host.Scene.X1, host.Scene.Z1);
-        connection.Mods = host.Modding.WorldExtensions;
         var session = new Replica.ReplicaSession(connection, host.Scene.Focus, bounds, heightAt, host.Config.TickRate, walkability, bindings);
         session.Derive(() => host.Scene.Database, () => host.AnimationLibrary);
         if (host.AnimationLibrary is { } library && host.AnimationLengths is { } lengths && host.PopData is { } animData)
@@ -442,7 +438,7 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
     internal void MigrateBindings()
     {
         var bindings = host.Session.Bindings;
-        UseSavedBindings(bindings, host.Install, host.Config, host.Modding.KeyActions);
+        //UseSavedBindings(bindings, host.Install, host.Config, host.Runtime.KeyActions);
 
         // Left Control orbits as the middle button does (mouse_rotate, FUN_1403636c0: only code 0x1d); older saved configs had the middle
         // button alone.
@@ -596,8 +592,8 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
         host.Player.TitleMenu.DataProblems = dataIssues + (host.Scene.Objects?.Levels.Problems().Count ?? 0);
         if (host.Scene.Database is { } db)
         {
-            host.Player.TitleMenu.Mods = ModReport.Build(host.Install, db, host.Modding.Mods?.Refused, host.Loader.Pictures);
-            LogMods(host.Player.TitleMenu.Mods);
+            //host.Player.TitleMenu.Mods = ModReport.Build(host.Install, db, host.Runtime.Mods?.Refused, host.Loader.Pictures);
+            //LogMods(host.Player.TitleMenu.Mods);
         }
     }
 
@@ -608,16 +604,6 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
     {
         ConfigureFrontendData();
         if (host.OpensOnTitle(interactive)) host.Player.Frontend.ShowTitle();
-    }
-
-    /// <summary>
-    /// Logs the mod list the game data was loaded from: enabled (the names the list file gives), loaded (those whose .mod file was found), problems.
-    /// </summary>
-    static void LogMods(ModReport report)
-    {
-        string file = ModList.ModsCfgOverride ?? "data/mods.cfg";
-        string problems = report.Problems == 1 ? "problem" : "problems";
-        Console.WriteLine($"mods      {report.Enabled} enabled, {report.Loaded} loaded, {report.Problems} {problems}, from {file}");
     }
 
     /// <summary>
@@ -694,7 +680,6 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
             SoakClock = () => host.Session.ShownGameSeconds,
             MotionClock = () => host.Session.ShownGameSeconds + (host.Photo?.MotionSeconds ?? 0),
             RainWetness = () => host.Gpu.Surfaces?.Wetness ?? 0,
-            PoseModifiers = host.Modding?.Mods?.PoseModifiers,
         };
     }
 
@@ -764,3 +749,4 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
 
     #endregion
 }
+

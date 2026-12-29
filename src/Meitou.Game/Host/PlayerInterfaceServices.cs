@@ -27,7 +27,7 @@ sealed class PlayerInterfaceServices(GameHost host)
     /// </summary>
     internal void Configure(PlayerInterface ui)
     {
-        host.Modding.ConnectModUi(ui);
+        host.Runtime.ConnectModUi(ui);
         ConnectSaves(ui);
         ConnectMultiplayer(ui);
         ConnectInfoPanel(ui);
@@ -41,7 +41,6 @@ sealed class PlayerInterfaceServices(GameHost host)
         ui.BiomeBanner.RegionAt = (x, z) => host.ActiveWeather?.World.RegionAt(x, z).Def is { } def ? (def.StringId, def.Name) : null;
         ui.Build.BuildHost = host.BuildingSync.MakeBuildServices();
         ui.SquadWindows.SquadLimits = () => host.PopData?.Bodies;
-        ui.ModExtensions = () => host.Modding.WorldExtensions;
         ui.GameDb = () => host.Scene.Database;
         ui.Furniture.Rocks = () => host.PopData?.ResourceNodes;
         ui.Frontend.RequestStartPreview = (record, kit, seed, yaw, w, h) => host.CustomStartPreview.Request(record, kit, seed, yaw, w, h);

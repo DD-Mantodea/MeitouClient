@@ -8,6 +8,7 @@ using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 
 namespace Meitou.Simulation.Dialogue;
@@ -619,16 +620,11 @@ public sealed partial class DialogueSystem
     #region Mod codes
 
     /// <summary>
-    /// The dialogue codes code mods handle (docs/modding.md); null without mods.
-    /// </summary>
-    public SimulationExtensions? Extensions { get; set; }
-
-    /// <summary>
-    /// A mod's effect code (<see cref="SimulationExtensions.FirstModCode"/> and up); an unregistered code does nothing, as an unknown vanilla one.
+    /// A mod's effect code; an unregistered code does nothing, as an unknown vanilla one.
     /// </summary>
     void ModEffect(World world, CharacterId me, CharacterId target, DialogueEffect effect)
     {
-        if (effect.Action >= SimulationExtensions.FirstModCode && Extensions?.DialogueEffects.GetValueOrDefault(effect.Action) is { } handler)
+        if (effect.Action >= ModCode.FirstModCode && DialogueEffectLoader.HandlerOf(effect.Action) is { } handler)
             handler(new DialogueAct(world, me, target, effect));
     }
 
@@ -638,7 +634,7 @@ public sealed partial class DialogueSystem
     /// </summary>
     bool ModCondition(World world, CharacterId me, CharacterId subject, DialogueCondition dc)
     {
-        if (Extensions?.DialogueConditions.GetValueOrDefault(dc.Condition) is not { } handler) return true;
+        if (DialogueConditionLoader.HandlerOf(dc.Condition) is not { } handler) return true;
         return handler(new DialogueCheck(world, me, subject, dc));
     }
 

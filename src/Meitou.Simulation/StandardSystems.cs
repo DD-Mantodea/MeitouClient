@@ -8,6 +8,7 @@ using Meitou.Simulation.Movement;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Weather;
 
 namespace Meitou.Simulation;
@@ -220,10 +221,7 @@ public sealed class StandardSystemOptions
     /// What the ground is made of at a point (null: none given; docs/modding.md "Ground types"), for the mods' systems.
     /// </summary>
     public Ground.IGroundTypes? GroundTypes { get; init; }
-    /// <summary>
-    /// What code mods add (docs/modding.md): extra systems spliced in at their anchors, dialogue codes. Null: the standard wiring alone.
-    /// </summary>
-    public SimulationExtensions? Extensions { get; init; }
+
 }
 
 /// <summary>
@@ -505,7 +503,7 @@ public static class StandardSystems
 
             return new StandardSystemSet
             {
-                Systems = Splice(_systems, _o.Extensions, _data, _o),
+        Systems = Splice(_systems, _data, _o),
                 Population = _population,
                 Movement = _movement,
                 Combat = _combat,
@@ -539,10 +537,10 @@ public static class StandardSystems
             if (Has(StandardParts.Population))
                 _systems.Add(StandardParts.Population, _population = new PopulationSystem(_data, _o.Population) { Buildings = _o.RagdollEnvironment });
 
-            if (Has(StandardParts.Player))
-                _systems.Add(StandardParts.Player, new PlayerSystem(_data) { AnimalsPickUp = _o.AnimalsPickUp, Extensions = _o.Extensions });
+        if (Has(StandardParts.Player))
+            _systems.Add(StandardParts.Player, new PlayerSystem(_data) { AnimalsPickUp = _o.AnimalsPickUp });
 
-            if (Has(StandardParts.Ai)) _systems.Add(StandardParts.Ai, _ai = new Ai.AiSystem(_data, _o.Ai) { Extensions = _o.Extensions });
+        if (Has(StandardParts.Ai)) _systems.Add(StandardParts.Ai, _ai = new Ai.AiSystem(_data, _o.Ai));
 
             if (Has(StandardParts.Pursuit | StandardParts.Combat | StandardParts.Retaliation | StandardParts.Flee))
             {
@@ -553,7 +551,7 @@ public static class StandardSystems
             // The relation events of deeds (blows, first aid, cagings) go with the live relations, which the aggro part brings.
             _deeds = Has(StandardParts.Aggro) ? new FactionDeeds(_data.Relations, _data) : null;
             if (_combat is not null && Has(StandardParts.Aggro)) (_combat.Relations, _combat.Deeds) = (_data.Relations, _deeds);
-            if (_combat is not null) (_combat.Buildings, _combat.Extensions) = (_o.RagdollEnvironment, _o.Extensions);
+        if (_combat is not null) _combat.Buildings = _o.RagdollEnvironment;
             if (_ai is not null && _combat is not null) _ai.ThreatSource = _combat;
             if (_combat is not null)
                 (_combat.TurretGuns, _combat.Towns) = (new Meitou.Data.Gameplay.Combat.TurretCatalog(_data.Db), _data);
@@ -644,7 +642,7 @@ public static class StandardSystems
                         Construction = _construction,
                         Beds = _beds,
                         Carry = _carry,
-                        Furniture = _o.Extensions?.Furniture
+                        Furniture = FurnitureLoader.Any ? FurnitureLoader.All : null
                     });
             }
 
@@ -793,7 +791,7 @@ public static class StandardSystems
             if (_talk is not null && _population is not null)
                 _population.Announcer = _talk.Announce;
 
-            if (_talk is not null) (_talk.Arrests, _talk.Extensions) = (_arrest, _o.Extensions);
+        if (_talk is not null) _talk.Arrests = _arrest;
             if (_weather is not null) _weather.Talk = _talk;
             if (_talk is not null && _aggro is not null)
                 (_aggro.Memory, _talk.Aggro) = (_talk.Memory, _aggro);
@@ -805,23 +803,23 @@ public static class StandardSystems
     }
 
     /// <summary>
-    /// The standard systems with the extensions' systems spliced in (docs/modding.md "Registration surface"): each at its anchor, before the first or
+    /// The standard systems with the TickSystemLoader's systems spliced in: each at its anchor, before the first or
     /// after the last system of its part, at the end when the part is not built; systems at the same place in registration order. Without extensions
     /// the list is the standard one.
     /// </summary>
-    static List<ITickSystem> Splice(Wiring wiring, SimulationExtensions? extensions, PopulationData data, StandardSystemOptions options)
+    static List<ITickSystem> Splice(Wiring wiring, PopulationData data, StandardSystemOptions options)
     {
-        if (extensions is not { Systems.Count: > 0 }) return wiring.Systems;
+        if (!TickSystemLoader.Any) return wiring.Systems;
 
         var context = new SystemBuildContext(data, wiring.Systems.ToArray(), options);
         var placed = new List<(int Position, int Order, ITickSystem System)>();
 
-        for (int k = 0; k < extensions.Systems.Count; k++)
+        for (int k = 0; k < TickSystemLoader.All.Count; k++)
         {
-            var factory = extensions.Systems[k];
+            var factory = TickSystemLoader.All[k];
             if (factory.Create(context) is not { } system) continue;
 
-            SimulationExtensions.Made(system, factory);
+            TickSystemLoader.Made(system, factory);
             placed.Add((wiring.Position(factory.Anchor), k, system));
         }
 

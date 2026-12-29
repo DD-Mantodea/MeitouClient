@@ -43,7 +43,7 @@ public enum ItemUseKind
     /// </summary>
     Research,
     /// <summary>
-    /// Units of the clicked stack that a mod's item use (<see cref="SimulationExtensions.ItemUses"/>) took out of the user's inventory, whatever
+    /// Units of the clicked stack that a mod's item use (<see cref="Meitou.Simulation.Modding.ItemUseLoader.All"/>) took out of the user's inventory, whatever
     /// the handler did with them; charges or other items the handler spends are not seen.
     /// </summary>
     ModUse,

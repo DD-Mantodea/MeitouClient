@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
@@ -320,7 +320,7 @@ sealed class AgentOrders(PlayerInterface player)
                 WritePosition(w, "position", player.Where(c));
                 w.WriteNumber("distance", Math.Round(hit.T, 1));
             }
-            else if (player.ModPicks.PickAt(pixel, Modding.UiPickPurpose.Select) is var (owner, modObject))
+            else if (player.ModPicks.PickAt(pixel, Runtime.UiPickPurpose.Select) is var (owner, modObject))
             {
                 w.WriteString("kind", "mod");
                 w.WriteString("owner", owner);
@@ -2337,3 +2337,4 @@ sealed class AgentOrders(PlayerInterface player)
 
     #endregion
 }
+

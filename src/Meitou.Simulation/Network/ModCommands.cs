@@ -41,7 +41,7 @@ public sealed record ModCommandType(string Owner, string Name, Type Type, Action
 }
 
 /// <summary>
-/// The mods' networked command types (<see cref="SimulationExtensions.Commands"/>, docs/modding.md "Networked commands"): filled at startup, then
+/// The mods' networked command types (<see cref="Meitou.Simulation.Modding.CommandLoader.Commands"/>, docs/modding.md "Networked commands"): filled at startup, then
 /// read from any thread. A command is bytes as its key, its tick and its codec's payload; a machine that receives one decodes it here and asks
 /// <see cref="Allows"/> before it enters a world.
 /// </summary>
@@ -87,6 +87,12 @@ public sealed class ModCommands
 
         _byKey.Add(entry.Key, entry);
         _byType.Add(entry.Type, entry);
+    }
+
+    internal void Clear()
+    {
+        _byKey.Clear();
+        _byType.Clear();
     }
 
     /// <summary>

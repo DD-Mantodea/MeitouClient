@@ -6,7 +6,7 @@ using Meitou.Data.World;
 using Meitou.Game.Host.Steamworks;
 using Meitou.Game.Rendering.Frame;
 using Meitou.Join;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Replication;
 using Meitou.Simulation.Replication.Protocol;
@@ -41,7 +41,7 @@ static class ReplicaStart
     /// characters (<paramref name="world"/>'s place). Returns the exit code when the run cannot go on (2: a bad address, 3: refused or no answer),
     /// else null with the game data in <paramref name="db"/> and the connection in <paramref name="connection"/>.
     /// </summary>
-    public static int? Connect(GameInstall install, GameOptions game, ModDataPhase dataPhase, WorldOptions world, out GameDatabase? db, out ReplicaConnection? connection)
+    public static int? Connect(GameInstall install, GameOptions game, WorldOptions world, out GameDatabase? db, out ReplicaConnection? connection)
     {
         (db, connection) = (null, null);
         if (!TryAddress(game, out _))
@@ -51,7 +51,7 @@ static class ReplicaStart
             return 2;
         }
 
-        db = dataPhase.LoadData();
+        db = GameDatabase.Load(LoadOrder.FromInstall(install));
         var records = new WorldRecords(db, WorldLevelData.Load(install));
         string? hostToken = Environment.GetEnvironmentVariable(ServerHubHost.HostTokenVariable);
         game.JoinPassword ??= Relaunch.TakeJoinPassword();

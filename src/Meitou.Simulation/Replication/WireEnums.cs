@@ -1,4 +1,5 @@
 using Meitou.Data.Gameplay.Ai;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation.Replication;
 
@@ -19,12 +20,12 @@ internal static class WireEnums
     }
 
     /// <summary>
-    /// Whether <paramref name="value"/> is a task type in the code mods' range (<see cref="SimulationExtensions.FirstModCode"/> and up): a mod's job
+    /// Whether <paramref name="value"/> is a task type in the code mods' range (<see cref="ModCode.FirstModCode"/> and up): a mod's job
     /// or goal type (docs/modding.md "Mod jobs") is no value of the enum, and a joined player's order naming one, such as a building's offered job, is
     /// tested by the system that applies it.
     /// </summary>
     static bool ModTaskType<T>(T value) where T : struct, Enum =>
-        typeof(T) == typeof(TaskType) && (int)(object)value >= SimulationExtensions.FirstModCode;
+        typeof(T) == typeof(TaskType) && (int)(object)value >= ModCode.FirstModCode;
 
     /// <summary>
     /// What <typeparamref name="T"/>'s values are, worked out once.

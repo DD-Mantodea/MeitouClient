@@ -564,14 +564,14 @@ sealed class BuildMode(PlayerInterface player)
         CurrentGroup() is { } group ? BuildMember is { } member && group.Members.Contains(member) ? member : group.Default : null;
 
     /// <summary>
-    /// The window's buildings for the mods (<see cref="Modding.ModInterface.BuildEntries"/>): each listed category, its groups, each group's members;
+    /// The window's buildings for the mods (<see cref="Runtime.ModInterface.BuildEntries"/>): each listed category, its groups, each group's members;
     /// none while build mode is off.
     /// </summary>
-    internal IReadOnlyList<Modding.UiBuildEntry> ModEntries()
+    internal IReadOnlyList<Runtime.UiBuildEntry> ModEntries()
     {
         if (!Active || Services is null) return [];
 
-        var list = new List<Modding.UiBuildEntry>();
+        var list = new List<Runtime.UiBuildEntry>();
         foreach (var category in BuildCategories())
         {
             var groups = ShownGroups(category);
@@ -3027,7 +3027,7 @@ sealed class BuildMode(PlayerInterface player)
     /// </summary>
     IReadOnlyList<Simulation.Production.ModJobOffer> JobOffers()
     {
-        return player.ModExtensions?.Invoke()?.JobOffers ?? [];
+        return Meitou.Simulation.Modding.JobLoader.AllOffers;
     }
 
     /// <summary>

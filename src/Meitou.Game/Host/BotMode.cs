@@ -33,7 +33,7 @@ static class BotMode
         // Read as the server does (the code mods' data phase included, the ground repair configured as a game run configures it), so the bots'
         // mod manifest is the server's.
         Data.World.HeightmapRepair.Configure(install, UserConfig.Load(readOnly: true).FixGround);
-        var db = new Modding.ModDataPhase(install, includeServerOnly: false).LoadData();
+        var db = Data.GameDatabase.Load(Data.LoadOrder.FromInstall(install));
         Replica.ModParityLocal.Of(install, db);
         // At 400 clients and 15 frames/s, four workers saturate at 0.67 ms per replica frame.
         int workers = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);

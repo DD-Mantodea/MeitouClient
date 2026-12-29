@@ -1,4 +1,4 @@
-using Meitou.Modding;
+﻿using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Settings;
 
@@ -79,3 +79,4 @@ sealed class LookModSettings(Func<IReadOnlyList<ModSettingsGroup>> groups)
         return mods;
     }
 }
+

@@ -1,7 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Items;
 
@@ -272,3 +272,4 @@ sealed class ModWindowSlots(PlayerInterface player)
         }
     }
 }
+

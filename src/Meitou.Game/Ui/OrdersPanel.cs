@@ -88,12 +88,12 @@ sealed class OrdersPanel(PlayerInterface player)
     readonly List<UiControl> _jobDragParts = [];
 
     /// <summary>
-    /// The translations of each custom job type's owning mod (set by <see cref="Modding.GameMods.ConnectModUi"/>; null without mod jobs).
+    /// The translations of each custom job type's owning mod (set by <see cref="Runtime.GameMods.ConnectModUi"/>; null without mod jobs).
     /// </summary>
     internal IReadOnlyDictionary<Data.Gameplay.Ai.TaskType, Localisation.ModTranslations>? JobTypeTexts;
 
     /// <summary>
-    /// Optional row label callbacks for custom job types (set by <see cref="Modding.GameMods.ConnectModUi"/>; null without custom labels).
+    /// Optional row label callbacks for custom job types (set by <see cref="Runtime.GameMods.ConnectModUi"/>; null without custom labels).
     /// </summary>
     internal IReadOnlyDictionary<Data.Gameplay.Ai.TaskType, Func<Simulation.Production.PermaJob, string?>>? JobTypeLabels;
 
@@ -287,7 +287,7 @@ sealed class OrdersPanel(PlayerInterface player)
     /// </summary>
     string? ModJobName(Data.Gameplay.Ai.TaskType type)
     {
-        string? name = player.ModExtensions?.Invoke()?.JobTypes.GetValueOrDefault(type);
+        string? name = Meitou.Simulation.Modding.JobLoader.NameOf(type);
         if (name is null || JobTypeTexts?.GetValueOrDefault(type) is not { } texts) return name;
 
         return texts.Text(name);

@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Meitou.Data.Save;
 using Meitou.Game.Host;
 using Meitou.Simulation.Replication.Hub;
@@ -125,7 +125,7 @@ sealed class ServerHostActions(GameHost host) : IHubHostActions
         get
         {
             // A mod may change its own server-wide setting (a window of its own, its console command): the players get that too.
-            string? mods = ServerModSettings.Values(host.Modding.SettingsGroups())?.ToJsonString();
+            string? mods = ServerModSettings.Values(host.Runtime.SettingsGroups())?.ToJsonString();
             if (mods != _modSettings) (_modSettings, _worldSettings) = (mods, null);
 
             return _worldSettings ??= WorldSettingsText();
@@ -140,7 +140,7 @@ sealed class ServerHostActions(GameHost host) : IHubHostActions
     {
         _ = host.Saves.Gameplay;
         var settings = host.Config.WorldSettings();
-        var mods = ServerModSettings.Values(host.Modding.SettingsGroups());
+        var mods = ServerModSettings.Values(host.Runtime.SettingsGroups());
         _modSettings = mods?.ToJsonString();
         if (mods is not null) settings[ServerModSettings.Key] = mods;
 
@@ -167,7 +167,7 @@ sealed class ServerHostActions(GameHost host) : IHubHostActions
     bool TakeSettings(JsonObject changes)
     {
         bool hasMods = changes.Remove(ServerModSettings.Key, out var node);
-        var mods = node is JsonObject values ? ServerModSettings.Checked(host.Modding.SettingsGroups(), values) : null;
+        var mods = node is JsonObject values ? ServerModSettings.Checked(host.Runtime.SettingsGroups(), values) : null;
         if (hasMods && mods is null) return false;
         if (changes.Count > 0 && !SettingsLink.TakeWorldSettings(host, changes)) return false;
 
@@ -248,3 +248,4 @@ sealed class ServerHostActions(GameHost host) : IHubHostActions
         }
     }
 }
+

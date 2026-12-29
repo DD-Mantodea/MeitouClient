@@ -2,9 +2,10 @@ using HarmonyLib;
 using Meitou.Content;
 using Meitou.Data.Save;
 using Meitou.Game.Settings;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
+using Meitou.Simulation.Modding;
 using Meitou.Tests.Simulation;
 using SimWorld = Meitou.Simulation.World;
 
@@ -13,6 +14,7 @@ namespace Meitou.Tests.Modding;
 /// <summary>
 /// The code-mod contract (docs/modding.md): shared assemblies, system anchors, save sidecars, determinism with a mod system.
 /// </summary>
+[Collection("GlobalModLoaders")]
 public class ModdingTests
 {
     /// <summary>
@@ -41,18 +43,23 @@ public class ModdingTests
         var data = SyntheticTown.Data(SyntheticTown.Database());
         var walk = new OpenGroundWalkability(SyntheticTown.Ground);
         var plain = StandardSystems.Build(data, walk, new StandardSystemOptions { SynchronousPaths = true }).Systems;
-        var extensions = new SimulationExtensions();
-        extensions.Systems.Add(new SystemFactory("m", "after", SystemAnchor.AfterPart(StandardParts.Combat), _ => new Probe("after combat")));
-        extensions.Systems.Add(new SystemFactory("m", "first", SystemAnchor.Before(StandardParts.Population), _ => new Probe("first")));
-        extensions.Systems.Add(new SystemFactory("m", "left out", SystemAnchor.End, _ => null));
+        TickSystemLoader.Add(new SystemFactory("m", "after", SystemAnchor.AfterPart(StandardParts.Combat), _ => new Probe("after combat")));
+        TickSystemLoader.Add(new SystemFactory("m", "first", SystemAnchor.Before(StandardParts.Population), _ => new Probe("first")));
+        TickSystemLoader.Add(new SystemFactory("m", "left out", SystemAnchor.End, _ => null));
+        try
+        {
+            var options = new StandardSystemOptions { SynchronousPaths = true };
+            var spliced = StandardSystems.Build(data, walk, options).Systems.ToList();
 
-        var options = new StandardSystemOptions { SynchronousPaths = true, Extensions = extensions };
-        var spliced = StandardSystems.Build(data, walk, options).Systems.ToList();
-
-        Assert.Equal(plain.Select(s => s.GetType()), spliced.Where(s => s is not Probe).Select(s => s.GetType()));
-        Assert.Equal("first", spliced[0].ToString());
-        Assert.Equal("after combat", spliced[spliced.FindIndex(s => s is CombatSystem) + 1].ToString());
-        Assert.Equal(plain.Count + 2, spliced.Count);
+            Assert.Equal(plain.Select(s => s.GetType()), spliced.Where(s => s is not Probe).Select(s => s.GetType()));
+            Assert.Equal("first", spliced[0].ToString());
+            Assert.Equal("after combat", spliced[spliced.FindIndex(s => s is CombatSystem) + 1].ToString());
+            Assert.Equal(plain.Count + 2, spliced.Count);
+        }
+        finally
+        {
+            TickSystemLoader.Clear();
+        }
     }
 
     /// <summary>
@@ -90,14 +97,11 @@ public class ModdingTests
     {
         var data = SyntheticTown.Data(SyntheticTown.Database());
         var walk = new OpenGroundWalkability(SyntheticTown.Ground);
-        var extensions = new SimulationExtensions();
-        extensions.Systems.Add(new SystemFactory("m", "count", SystemAnchor.AfterPart(StandardParts.Movement), _ => new CountingSystem()));
-
-        ulong Run(int threads, SimulationExtensions? with)
+        ulong Run(int threads)
         {
             var options = new StandardSystemOptions
             {
-                Parts = StandardParts.Population | StandardParts.Movement, SynchronousPaths = true, Extensions = with,
+                Parts = StandardParts.Population | StandardParts.Movement, SynchronousPaths = true,
             };
             using var world = new SimWorld(new WorldSettings { Seed = 5, Threads = threads, MinPartitionSize = 4, PublishSnapshots = false },
                 walk, StandardSystems.Build(data, walk, options).Systems);
@@ -106,9 +110,17 @@ public class ModdingTests
             return world.StateHash();
         }
 
-        ulong one = Run(1, extensions);
-
-        Assert.Equal(one, Run(4, extensions));
-        Assert.NotEqual(Run(1, null), one);
+        ulong withoutMods = Run(1);
+        TickSystemLoader.Add(new SystemFactory("m", "count", SystemAnchor.AfterPart(StandardParts.Movement), _ => new CountingSystem()));
+        try
+        {
+            ulong one = Run(1);
+            Assert.Equal(one, Run(4));
+            Assert.NotEqual(withoutMods, one);
+        }
+        finally
+        {
+            TickSystemLoader.Clear();
+        }
     }
 }

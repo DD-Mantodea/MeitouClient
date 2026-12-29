@@ -3,7 +3,10 @@ using Meitou.Content;
 using Meitou.Data;
 using Meitou.Data.Save;
 using Meitou.Data.World;
-using Meitou.Modding;
+using Meitou.Game.Modding;
+using Meitou.Game.Modding.Loaders;
+using Meitou.Game.Modding.Systems;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Population;
@@ -46,6 +49,10 @@ static class ModCheck
     /// </summary>
     sealed record Setup(GameDatabase Db, PopulationData Data, IWalkability Walk);
 
+    internal sealed class RuntimeScope
+    {
+    }
+
     /// <summary>
     /// The world being run, for the mods' Enqueue and Tick.
     /// </summary>
@@ -64,9 +71,33 @@ static class ModCheck
             return 2;
         }
         var setup = LoadSetup(install);
-        var mods = LoadMods(CodeMods(install, options), setup);
-        if (mods is null) return 1;
-        return Compare(options, setup, mods);
+        var paths = ModPackagePaths(install, options);
+        if (paths.Count == 0) return 1;
+        ModLoader.IsServer = false;
+        try
+        {
+            ModLoader.Load(paths);
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"mods      load failed: {e.Message}");
+            ModLoader.Unload();
+            return 1;
+        }
+        var mods = CreateRuntimeScope();
+        if (mods is null)
+        {
+            ModLoader.Unload();
+            return 1;
+        }
+        try
+        {
+            return Compare(options, setup, mods);
+        }
+        finally
+        {
+            ModLoader.Unload();
+        }
     }
 
     /// <summary>
@@ -74,8 +105,8 @@ static class ModCheck
     /// </summary>
     static int Usage()
     {
-        Console.Error.WriteLine("meitou-tools mod-check <save folder> [--ticks n] [--threads n] [--mod <mod folder>]...");
-        Console.Error.WriteLine("    defaults: 600 ticks, 4 threads, the enabled code mods");
+        Console.Error.WriteLine("meitou-tools mod-check <save folder> [--ticks n] [--threads n] [--mod <package folder>]...");
+        Console.Error.WriteLine("    defaults: 600 ticks, 4 threads, the .kmod packages of enabled mods");
         return 2;
     }
 
@@ -120,39 +151,46 @@ static class ModCheck
     }
 
     /// <summary>
-    /// The <c>--mod</c> folders (their code only: their records are not in the merged data unless the mod is enabled), else every enabled code mod.
+    /// The <c>--mod</c> folders searched for <c>.kmod</c> packages, else the packages of enabled mods.
     /// </summary>
-    static List<ModInfo> CodeMods(GameInstall install, Options options)
+    static List<string> ModPackagePaths(GameInstall install, Options options)
     {
-        if (options.ModFolders.Count == 0) return ModHost.EnabledCodeMods(install);
-        var mods = options.ModFolders.Select(f => new ModInfo(Path.GetFileName(f), Path.Combine(f, Path.GetFileName(f) + ".mod"), ModSource.Local))
-            .ToList();
-        foreach (var missing in mods.Where(m => !m.HasCode))
-            Console.Error.WriteLine($"mods      {missing.Folder} has no {ModList.CodeManifestFile}");
-        return [.. mods.Where(m => m.HasCode)];
+        if (options.ModFolders.Count > 0)
+        {
+            var paths = new List<string>();
+            foreach (string folder in options.ModFolders)
+            {
+                string[] packages = Directory.GetFiles(folder, "*.kmod", SearchOption.TopDirectoryOnly);
+                if (packages.Length == 0)
+                    Console.Error.WriteLine($"mods      {folder} has no .kmod package");
+                paths.AddRange(packages);
+            }
+            return paths;
+        }
+
+        var onDisk = ModList.Discover(install).ToDictionary(m => m.Name, StringComparer.Ordinal);
+        return [.. ModList.ReadEnabled(install)
+            .Select(name => onDisk.GetValueOrDefault(name)?.Folder)
+            .Where(folder => folder is not null)
+            .SelectMany(folder => Directory.GetFiles(folder!, "*.kmod", SearchOption.TopDirectoryOnly))];
     }
 
-    /// <summary>
-    /// Loads the code mods into a host bound to the world being run; null (said on the console) when there is none or none loads.
-    /// </summary>
-    static ModHost? LoadMods(List<ModInfo> enabled, Setup setup)
+    static RuntimeScope? CreateRuntimeScope()
     {
-        if (enabled.Count == 0)
+        if (ModLoader.Mods.Length == 0)
         {
-            Console.Error.WriteLine("no code mods to check (none enabled in mods.cfg, or no --mod folder with a manifest)");
+            Console.Error.WriteLine("no code mods to check");
             return null;
         }
-        Console.WriteLine($"mods      running the code of {string.Join(", ", enabled.Select(m => m.Name))}");
-        var mods = ModHost.Load(new ModHostOptions(enabled, setup.Db, setup.Data, () => s_current));
-        foreach (var notice in mods.Notices) Console.Error.WriteLine($"mods      {notice}");
-        return mods.Mods.Count > 0 ? mods : null;
+
+        return new RuntimeScope();
     }
 
     /// <summary>
     /// Runs the save twice on one thread and once on <see cref="Options.Threads"/>, compares them and, on a difference, looks closer at it and runs
     /// it without mods too. Returns 0 when the runs agree, else 1.
     /// </summary>
-    static int Compare(Options options, Setup setup, ModHost mods)
+    static int Compare(Options options, Setup setup, RuntimeScope mods)
     {
         var first = Play(options, setup, mods, threads: 1);
         var again = Play(options, setup, mods, threads: 1);
@@ -175,7 +213,7 @@ static class ModCheck
     /// The close look (<see cref="ModCheckLook"/>) at the first differing tick of the one-thread pair, else of the thread counts; none when that pair
     /// differs right after the load, which no tick made.
     /// </summary>
-    static void LookAtFirstDifference(Options options, Setup setup, ModHost mods, Trace first, int repeats, int threads)
+    static void LookAtFirstDifference(Options options, Setup setup, RuntimeScope mods, Trace first, int repeats, int threads)
     {
         bool runToRun = repeats >= 0;
         int tick = runToRun ? repeats : threads;
@@ -220,7 +258,7 @@ static class ModCheck
     /// <summary>
     /// Runs the save in a new world (<see cref="Open"/>) and records its hashes.
     /// </summary>
-    static Trace Play(Options options, Setup setup, ModHost? mods, int threads)
+    static Trace Play(Options options, Setup setup, RuntimeScope? mods, int threads)
     {
         using var world = Open(options, setup, mods, threads);
         try
@@ -237,13 +275,13 @@ static class ModCheck
     /// Loads the save into a new world (synchronous paths, no background population, seed 1, no snapshots) and focuses it on the player squad; it
     /// is the world the mods see until the next one opens.
     /// </summary>
-    static World Open(Options options, Setup setup, ModHost? mods, int threads)
+    static World Open(Options options, Setup setup, RuntimeScope? mods, int threads)
     {
         var save = SaveGame.Load(SaveFolder.Open(options.Save));
         var walk = setup.Walk;
         var systems = StandardSystems.Build(setup.Data, walk, new StandardSystemOptions
         {
-            SynchronousPaths = true, Extensions = mods?.Simulation, Population = new PopulationSettings { Background = false },
+            SynchronousPaths = true, Population = new PopulationSettings { Background = false },
         }).Systems;
         var settings = new WorldSettings { Seed = 1, Threads = threads, MinPartitionSize = 32, PublishSnapshots = false };
         var world = new World(settings, walk, systems);
@@ -251,7 +289,6 @@ static class ModCheck
         try
         {
             SaveLoader.Load(world, save, setup.Data, new SaveLoadOptions { Appearances = setup.Data.Appearances });
-            mods?.RestoreSaveData(world, save.ModData);
         }
         catch
         {
@@ -277,7 +314,7 @@ static class ModCheck
     /// <summary>
     /// Records the world's hashes as loaded, then runs <paramref name="ticks"/> ticks and records them after every one.
     /// </summary>
-    static Trace Record(World world, int ticks, ModHost? mods)
+    static Trace Record(World world, int ticks, RuntimeScope? mods)
     {
         var trace = new Trace(Snapshot(world, mods), []);
         for (int i = 0; i < ticks; i++)
@@ -292,7 +329,7 @@ static class ModCheck
     /// <summary>
     /// The world's hashes as they stand: the whole state's, each part's and each hashed system's.
     /// </summary>
-    internal static Hashes Snapshot(World world, ModHost? mods) => new(world.StateHash(), PartHashes(world), SystemHashes(world, mods));
+    internal static Hashes Snapshot(World world, RuntimeScope? mods) => new(world.StateHash(), PartHashes(world), SystemHashes(world, mods));
 
     /// <summary>
     /// Each part's hash, in the order of <see cref="World.StatePartNames"/>; during a tick, of the state as it stands.
@@ -307,7 +344,7 @@ static class ModCheck
     /// <summary>
     /// Each hashed system's state hash, by its index and label.
     /// </summary>
-    static Dictionary<string, ulong> SystemHashes(World world, ModHost? mods)
+    static Dictionary<string, ulong> SystemHashes(World world, RuntimeScope? mods)
     {
         var hashes = new Dictionary<string, ulong>(StringComparer.Ordinal);
         for (int k = 0; k < world.Systems.Count; k++)
@@ -323,8 +360,7 @@ static class ModCheck
     /// <summary>
     /// A system's label: the owning mod's id and the system's name, else the system's type name.
     /// </summary>
-    static string Label(ITickSystem system, ModHost? mods) =>
-        mods?.OwnerOf(system) is { } owner ? $"mod {owner.ModId} system '{owner.Name}'" : system.GetType().Name;
+    static string Label(ITickSystem system, RuntimeScope? mods) => system.GetType().Name;
 
     /// <summary>
     /// Prints the first difference and the parts and hashed systems that differ there. Returns its tick (0: right after the load), -1 when the

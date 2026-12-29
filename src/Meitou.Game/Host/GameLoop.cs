@@ -407,7 +407,7 @@ sealed class GameLoop(GameHost host)
         VulkanDisplay.RayTracing = host.WorldOptions.WantsRayTracing;
         VulkanDisplay.Gpu = Rendering.Gpu.Core.GpuChoice.Asked(host.WorldOptions.Gpu, host.Config.Gpu);
         // The game's methods compiled ahead, from now on (with code mods: once they are initialized), behind the loading.
-        if (!host.GameOptions.NoPrecompile) host.Modding.StartWarmup();
+        if (!host.GameOptions.NoPrecompile) host.Runtime.StartWarmup();
         // The world's files are read on a worker from here on: while the window and the device are made, then behind the loading screen.
         _sceneRead = host.LoadScene is { } readScene ? Task.Run(readScene) : null;
         // The title's character comes from the save Continue loads: read on a worker from the start too, it was 1 to 3 s of the title's boot.
@@ -1946,7 +1946,7 @@ sealed class GameLoop(GameHost host)
         bool cinematicView = !host.TitleScreen.TitleVisible && (host.Session.Camera.IsFree || cinema);
 
         // The code mods' camera modifiers (docs/modding.md "Camera modifiers") move the camera placed above and may ask for the camera effects.
-        if (!host.TitleScreen.TitleVisible && host.Modding?.Mods?.CameraModifiers is { Any: true } cameraMods)
+        if (!host.TitleScreen.TitleVisible && host.Runtime.Mods.CameraModifiers is { Any: true } cameraMods)
             cinematicView = cameraMods.Apply(host.Camera, dt, host.Session.Camera.IsFree, cinema, _photo.Active, cinematicView);
         host.WorldOptions.Post.CinematicView = cinematicView;
 
@@ -2182,7 +2182,7 @@ sealed class GameLoop(GameHost host)
         var list = host.Config.BuildingOutline ? host.Player.BuildingSelection.OutlinedBuildings(hover: pointerWorld) : [];
         host.Player.Build.Gizmo.AddOutlines(host.Player.Build, list);
         host.Player.LevelEditorPanel.AddOutlines(list);
-        host.Modding.AppendModOutlines(list);
+        host.Runtime.AppendModOutlines(list);
         return list;
     }
 
@@ -3027,7 +3027,7 @@ sealed class GameLoop(GameHost host)
     /// </summary>
     void SaveSettings()
     {
-        host.Modding.FlushLuaSettings();
+        host.Runtime.FlushLuaSettings();
         bool fullScreen = Mac?.FullScreenChosen ?? FullScreenOn();
         SettingsLink.SaveDisplayChoices(host.Config, _display.VSync, ref _savedVSync, _fpsLimit, ref _initialFpsLimit, fullScreen,
             ref _savedFullScreen);

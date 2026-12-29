@@ -1,6 +1,6 @@
-using Meitou.Data.Ui;
+﻿using Meitou.Data.Ui;
 using Meitou.Game.Ui.Kit;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Ui.Hud;
 
@@ -86,3 +86,4 @@ internal readonly record struct DockButtons(ModHudHost? Host, MeitouHudContext? 
         canvas.Scrollbar(scrollId, area, contentH, area.Height, insetRight: 0f, padY: 0f);
     }
 }
+

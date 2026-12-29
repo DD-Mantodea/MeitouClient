@@ -1,12 +1,14 @@
 namespace Meitou.Simulation.Combat;
 
+using Meitou.Simulation.Modding;
+
 /// <summary>
 /// The code mods' combat moves in one world (docs/modding.md "Combat moves"), asked in the animation's parallel step. A source that throws, or
 /// answers a move without a technique or animation or with a progress that is not a finite number, faults at that tick: it still answers the
 /// rest of that tick and answers nothing from the next tick on, so the cut falls on a tick boundary whatever the threads did. The faults are
 /// kept per world and hashed; the first is logged with the mod's id.
 /// </summary>
-sealed class ModCombatMoves(IReadOnlyList<ModCombatMove> sources)
+sealed class ModCombatMoves(IReadOnlyList<CombatMoveRegistration> sources)
 {
     /// <summary>
     /// Each source's fault tick (<see cref="long.MaxValue"/>: none), in <c>sources</c>' order.

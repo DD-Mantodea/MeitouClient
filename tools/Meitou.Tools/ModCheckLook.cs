@@ -1,4 +1,3 @@
-using Meitou.Modding;
 using Meitou.Simulation;
 
 /// <summary>
@@ -22,7 +21,7 @@ static class ModCheckLook
     /// Opens a world for each run with <paramref name="open"/> (its thread count), runs both to <paramref name="tick"/> and prints where they differ.
     /// <paramref name="firstRun"/> is the first run's hash after that tick in the comparison, to tell whether the run came out the same again.
     /// </summary>
-    public static void Run(Func<int, World> open, ModHost? mods, int tick, ulong firstRun, (string Name, int Threads) a, (string Name, int Threads) b)
+    public static void Run(Func<int, World> open, ModCheck.RuntimeScope? mods, int tick, ulong firstRun, (string Name, int Threads) a, (string Name, int Threads) b)
     {
         Console.WriteLine($"look      both runs again to tick {tick}, hashing the world after each step of that tick...");
         using var worldA = open(a.Threads);
@@ -66,7 +65,7 @@ static class ModCheckLook
     /// Runs the world to the tick before <paramref name="tick"/>, hashing it after each, then that tick with a hash of each part after each serial
     /// step of it.
     /// </summary>
-    static Capture Advance(World world, int tick, ModHost? mods)
+    static Capture Advance(World world, int tick, ModCheck.RuntimeScope? mods)
     {
         var before = new List<ulong> { world.StateHash() };
         for (int i = 1; i < tick; i++)

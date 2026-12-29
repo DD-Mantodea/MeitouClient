@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Meitou.Data.Ui;
 using Meitou.Game.DevTools;
 using Meitou.Game.Rendering.Characters;
@@ -54,7 +54,7 @@ sealed class ScreenRouter(PlayerInterface player)
         else if (e.Screen == DebugResearchLayout.Screen) player.ResearchWindow.Action(e);
         else if (e.Screen == DebugRelationsLayout.Screen) player.RelationsEditor.Action(e);
         else if (player.ModWindows.Action(e)) { }
-        else if (e.Screen == Modding.LuaHudOverlay.ScreenId) player.LuaHudEvent?.Invoke(e);
+        else if (e.Screen == Runtime.LuaHudOverlay.ScreenId) player.LuaHudEvent?.Invoke(e);
         else if (player.Frontend.HandleFrontendAction(e)) player.UpdateMenuPause();
         else if (e.Screen == "stats" && e.Action == "select") player.StatsWindow.SelectedStat = e.Text;
         else if (e.Screen == "stats" && e.Action.StartsWith("stat:", StringComparison.Ordinal)) player.StatsWindow.SelectedStat = e.Action[5..];
@@ -278,7 +278,7 @@ sealed class ScreenRouter(PlayerInterface player)
 
         if (player.ModWindows.Bind(id, b)) return b;
 
-        if (id == Modding.LuaHudOverlay.ScreenId && player.LuaHudBind is { } bindLua)
+        if (id == Runtime.LuaHudOverlay.ScreenId && player.LuaHudBind is { } bindLua)
         {
             bindLua(b);
             return b;
@@ -699,3 +699,4 @@ sealed class ScreenRouter(PlayerInterface player)
         : id == "limbs" ? i.Section.EndsWith("_replace", StringComparison.Ordinal)
         : i.Section != "backpack_content";
 }
+

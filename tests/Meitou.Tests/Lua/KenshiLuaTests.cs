@@ -4,7 +4,7 @@ using Meitou.Data.Ui;
 using Meitou.Game.Rendering.Frame;
 using Meitou.Game.Ui;
 using Meitou.Lua;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
@@ -327,7 +327,7 @@ public sealed class KenshiLuaTests
             Distance = 100f,
             FieldOfView = 50f * MathF.PI / 180f,
         };
-        LuaCameraSnap snap = LuaMods.CaptureCamera(cam, 1920, 1080);
+        LuaCameraSnap snap = LuaProjection.CaptureCamera(cam, 1920, 1080);
         Assert.InRange(snap.FovY, 49.9, 50.1);
         Assert.InRange(snap.Aspect, 1.77, 1.78);
         Assert.True(snap.FwdZ < -0.99);
@@ -350,7 +350,7 @@ public sealed class KenshiLuaTests
             Intended: true,
             VictimWasAlive: true,
             VictimWasIncapacitated: false);
-        LuaGameEvent ev = LuaMods.BuildCombatHitEvent(null, hit);
+        LuaGameEvent ev = LuaProjection.BuildCombatHitEvent(null, hit);
         Assert.Equal("hit", ev.Name);
         Assert.Equal("melee", ev.Payload["source"]);
         Assert.Equal(25.0, Convert.ToDouble(ev.Payload["damage"]));

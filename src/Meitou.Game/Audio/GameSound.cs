@@ -113,7 +113,7 @@ sealed class GameSound(GameHost host)
             : $"audio     off: {error}");
         if (Audio is not null && host.Player is not null && host.Player.TitleOpen) Audio.Music.StartMainTheme();
         Ui.Attach(Audio);
-        host.Modding.Mods?.AudioModulations.Attach(Audio?.Player);
+        host.Runtime.Mods?.AudioModulations.Attach(Audio?.Player);
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ sealed class GameSound(GameHost host)
         Characters.Update(Audio, ears);
         _sleigh.Update(host, Audio.Player, ears, realSeconds);
         Turrets.Update(Audio, ears, realSeconds);
-        host.Modding.Mods?.Streams.Update(Audio, ears, realSeconds);
+        host.Runtime.Mods?.Streams.Update(Audio, ears, realSeconds);
     }
 
     /// <summary>
@@ -215,7 +215,7 @@ sealed class GameSound(GameHost host)
         World.Reset();
         Characters.Reset();
         Turrets.Reset();
-        host.Modding.Mods?.Streams.Reset();
+        host.Runtime.Mods?.Streams.Reset();
         Audio.Music.StartMainTheme();
     }
 
@@ -236,3 +236,4 @@ sealed class GameSound(GameHost host)
         Audio = null;
     }
 }
+

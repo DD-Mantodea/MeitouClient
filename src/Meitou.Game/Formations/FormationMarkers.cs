@@ -1,5 +1,5 @@
-using System.Numerics;
-using Meitou.Modding;
+﻿using System.Numerics;
+using Meitou.Game.Runtime;
 using Meitou.Simulation.Movement.Formations;
 
 namespace Meitou.Game.Formations;
@@ -136,3 +136,4 @@ public sealed class FormationMarkers
     public static Matrix4x4 Turn(Vector2 facing) =>
         facing.LengthSquared() > 1e-8f ? Matrix4x4.CreateRotationY(MathF.Atan2(facing.Y, -facing.X)) : Matrix4x4.Identity;
 }
+

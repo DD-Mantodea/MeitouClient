@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Meitou.Game.Rendering.Frame;
 
 namespace Meitou.Game.Rendering.Post;
@@ -507,7 +507,7 @@ public sealed class PostOptions
     /// <summary>
     /// The code mods' post passes the chain runs (docs/modding.md "Post passes"), set once the mods are started; null without any.
     /// </summary>
-    internal Meitou.Modding.ModPostPasses? ModPasses;
+    internal Meitou.Game.Runtime.ModPostPasses? ModPasses;
 
     /// <summary>
     /// Meitou switch (<c>lampshadows</c>; docs/render-lights.md "Traced lamp shadows"), off by default even in the Meitou look; Faithful is the
@@ -995,3 +995,4 @@ public enum ToneMapOperator
     /// </summary>
     AgX,
 }
+

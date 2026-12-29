@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 
 namespace Meitou.Simulation.Ai;
@@ -514,7 +515,7 @@ public sealed class TaskHandlers
     void Own(TaskType row, Dictionary<TaskType, ITaskHandler> table)
     {
         string mod = _mod!;
-        if ((int)row >= SimulationExtensions.FirstModCode)
+        if ((int)row >= ModCode.FirstModCode)
         {
             if (_claimed?.TryGetValue(row, out var claimant) == true && claimant != mod)
                 throw new InvalidOperationException($"Task row {(int)row} is claimed by mod '{claimant}'.");
@@ -528,7 +529,7 @@ public sealed class TaskHandlers
         }
 
         bool had = table.TryGetValue(row, out var before);
-        if ((int)row < SimulationExtensions.FirstModCode) TellTakenOver($"task row {row}", before);
+        if ((int)row < ModCode.FirstModCode) TellTakenOver($"task row {row}", before);
         _undo!.Add(() =>
         {
             if (had) table[row] = before!;

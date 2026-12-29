@@ -96,15 +96,6 @@ public sealed class PlayerSystem(PopulationData? data = null) : ITickSystem, ITa
         _unstuck.ForceNow(world, data, ids, release);
 
     /// <summary>
-    /// The code mods' additions, for their item uses (null: no mods).
-    /// </summary>
-    public SimulationExtensions? Extensions
-    {
-        get => _itemUses.Extensions;
-        set => _itemUses.Extensions = value;
-    }
-
-    /// <summary>
     /// The player's animals take a pick-up order on a loose item into their bags (<see cref="PickUps.AnimalsPickUp"/>).
     /// </summary>
     public bool AnimalsPickUp

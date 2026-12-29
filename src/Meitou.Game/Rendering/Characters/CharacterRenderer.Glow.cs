@@ -1,6 +1,6 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Data.Characters;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Rendering.Characters;
 
@@ -260,3 +260,4 @@ static class BladeSpan
         return (min, max);
     }
 }
+

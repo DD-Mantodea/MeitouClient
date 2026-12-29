@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Meitou.Game.Host;
 using Meitou.Game.Host.Replica;
@@ -144,7 +144,7 @@ sealed class ServerWorldSettings(GameHost host)
     /// </summary>
     void ReceiveMods(JsonObject? values)
     {
-        _mods.Receive(host.Modding.SettingsGroups(), values, MayChange, host.Servers.HostsServer ? host.Config : null);
+        _mods.Receive(host.Runtime.SettingsGroups(), values, MayChange, host.Servers.HostsServer ? host.Config : null);
         if (MayChange && _carriedMods is not null) _mods.Carry(_carriedMods);
         _carriedMods = null;
     }
@@ -214,3 +214,4 @@ sealed class ServerWorldSettings(GameHost host)
     /// </summary>
     static long After(TimeSpan wait) => Stopwatch.GetTimestamp() + (long)(wait.TotalSeconds * Stopwatch.Frequency);
 }
+

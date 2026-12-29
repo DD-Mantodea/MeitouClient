@@ -1,11 +1,11 @@
-using Meitou.Data.Textures;
+﻿using Meitou.Data.Textures;
 using Meitou.Game.Rendering.Gpu;
 using Meitou.Game.Rendering.Ui;
 
 namespace Meitou.Game.Ui.Hud;
 
 /// <summary>
-/// The image files the mods draw in the native HUD (<see cref="Modding.IMeitouCanvas.Image"/>): each read and uploaded the first time it is drawn and
+/// The image files the mods draw in the native HUD (<see cref="Runtime.IMeitouCanvas.Image"/>): each read and uploaded the first time it is drawn and
 /// kept as long as the HUD, under the map marker images' rules (<see cref="MarkerImagePaths"/>, <see cref="MarkerImageFile"/>). One that cannot be
 /// shown is logged once and not tried again.
 /// </summary>
@@ -77,3 +77,4 @@ internal sealed class ModImages(MeitouUiRenderer renderer) : IDisposable
         _images.Clear();
     }
 }
+

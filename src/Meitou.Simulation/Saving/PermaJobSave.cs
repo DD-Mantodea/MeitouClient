@@ -13,7 +13,7 @@ namespace Meitou.Simulation.Saving;
 /// sampled records; docs/game/ai-tasks.md "Perma-jobs"): bool <c>jobs</c>, and per job i from 0 the int <c>pjob&lt;i&gt;</c> (task type) and the
 /// handle <c>pjobT&lt;i&gt;</c> (target). Meitou's own string <c>meitou pjob&lt;i&gt;</c> (the <see cref="BuildSite.Id"/>) names a building the
 /// handle cannot (one without a saved state, or a rock's natural site) and wins on load. A mod's own job type
-/// (<see cref="SimulationExtensions.JobTypes"/>) stays out of that list: Meitou's int <c>meitou mjob&lt;k&gt;</c> (task type), int
+/// (<see cref="Meitou.Simulation.Modding.JobLoader.NamesByType"/>) stays out of that list: Meitou's int <c>meitou mjob&lt;k&gt;</c> (task type), int
 /// <c>meitou mjobAt&lt;k&gt;</c> (its place: how many game jobs come before it) and string <c>meitou mjob&lt;k&gt;</c> (its building id) keep it.
 /// Every job off (<see cref="CharacterOrders.AllJobsOff"/>), which the original's save has no place for, is Meitou's bool
 /// <c>meitou jobs all off</c>, written only while on.

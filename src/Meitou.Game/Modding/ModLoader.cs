@@ -1,7 +1,9 @@
 using System.Reflection;
 using Meitou.Game.Modding.Content;
 using Meitou.Game.Modding.Core;
+using Meitou.Game.Modding.Loaders;
 using Meitou.Game.Modding.Systems;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Game.Modding;
 
@@ -73,6 +75,19 @@ public static class ModLoader
             Mods[i].UnloadContent();
 
         SystemLoader.Unload();
+        FrameLoader.Unload();
+        SettingsLoader.Unload();
+        TickSystemLoader.Clear();
+        DialogueConditionLoader.Clear();
+        DialogueEffectLoader.Clear();
+        CombatMoveLoader.Clear();
+        ItemUseLoader.Clear();
+        JobLoader.Clear();
+        GoalLoader.Clear();
+        TaskTypeLoader.Clear();
+        FurnitureLoader.Clear();
+        CommandLoader.Clear();
+        SnapshotExtraLoader.Clear();
         ContentCache.Unload();
         TypeCaching.Clear();
         Mods = [];
@@ -123,6 +138,11 @@ public static class ModLoader
             }
         }
 
+        foreach (Mod mod in Mods)
+        {
+            SystemLoader.OnModLoad(mod);
+        }
+
         ContentCache.ContentLoadingFinished = true;
 
         foreach (Mod mod in Mods)
@@ -130,6 +150,7 @@ public static class ModLoader
 
         foreach (Mod mod in Mods)
         {
+            SystemLoader.PostSetupContent(mod);
             mod.PostSetupContent();
         }
     }

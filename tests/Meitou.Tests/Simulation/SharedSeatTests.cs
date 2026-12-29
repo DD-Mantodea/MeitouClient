@@ -10,6 +10,7 @@ using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
@@ -118,7 +119,7 @@ public class SharedSeatTests
         public ProductionSystem Production => _production;
 
         public SeatAnswer Sit(CharacterId id) =>
-            _production.SitOn(World, id.Slot, Bench, (TaskType)SimulationExtensions.FirstModCode, TaskSource.Goal);
+        _production.SitOn(World, id.Slot, Bench, (TaskType)ModCode.FirstModCode, TaskSource.Goal);
 
         public void Run(int ticks = 60)
         {

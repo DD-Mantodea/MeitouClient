@@ -36,7 +36,7 @@ public sealed partial class ProductionSystem
     readonly record struct WorkSpot(Vector3 At, float Yaw, int Node, FurnitureUse Use, FurnitureKind Kind);
 
     /// <summary>
-    /// Registered shared furniture rules passed from <see cref="SimulationExtensions.Furniture"/>; wired onto <see cref="World.Furniture"/> when the
+    /// Registered shared furniture rules read from <see cref="Meitou.Simulation.Modding.FurnitureLoader.All"/>; wired onto <see cref="World.Furniture"/> when the
     /// world is created.
     /// </summary>
     public IReadOnlyDictionary<string, FurnitureUse>? Furniture { get; set; }

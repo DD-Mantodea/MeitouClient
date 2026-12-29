@@ -1,4 +1,4 @@
-using Meitou.Data;
+﻿using Meitou.Data;
 using Meitou.Data.Characters;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay.Construction;
@@ -29,10 +29,10 @@ sealed record DebugItemQuality(string Label, int Quality, DebugWeaponGrade? Exac
 /// <summary>
 /// The item records of the game data for the debug menu's item picker (docs/game/ui-input.md "Debug menu"), grouped by record type and then by the
 /// record's own category field (docs/formats/fcs-mod.md "Item categories"), and the qualities each kind of item can be placed at. A record a
-/// code mod gave a category of its own (<see cref="Modding.ModContext.AddItemPickerCategory"/>, read from <paramref name="mods"/> when the
+/// code mod gave a category of its own (<see cref="Runtime.ModContext.AddItemPickerCategory"/>, read from <paramref name="mods"/> when the
 /// entries are made) stands under that instead.
 /// </summary>
-sealed class DebugItemCatalog(Func<Modding.ModObjects?> mods)
+sealed class DebugItemCatalog(Func<Runtime.ModObjects?> mods)
 {
     #region Categories
 
@@ -320,3 +320,4 @@ sealed class DebugItemCatalog(Func<Modding.ModObjects?> mods)
 
     #endregion
 }
+

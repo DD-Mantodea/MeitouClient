@@ -17,8 +17,6 @@ using Meitou.Game.Rendering.Sky;
 using Meitou.Game.Rendering.Terrain;
 using Meitou.Game.Scenarios;
 using Meitou.Game.Title;
-using Meitou.Game.Ui;
-using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Session;
 
@@ -96,11 +94,6 @@ sealed partial class GameHost(
     /// </summary>
     public IDisposable? Splash { get; init; }
 
-    /// <summary>
-    /// How the session's game data was read, with the code mods' data phase (docs/modding.md "Data phase"); null: read without one.
-    /// </summary>
-    internal Meitou.Modding.ModDataPhase? DataPhase { get; init; }
-
     #endregion
 
     #region Features
@@ -164,9 +157,9 @@ sealed partial class GameHost(
     /// </summary>
     internal GameSaves Saves = null!;
     /// <summary>
-    /// The code mods.
+    /// Session-scoped runtime models and hooks. Loading is owned by the modding loader, not by this object.
     /// </summary>
-    internal GameMods Modding = null!;
+    internal Runtime.GameRuntime Runtime = null!;
     /// <summary>
     /// Joining a server from the title, and leaving it, in this process.
     /// </summary>
@@ -372,6 +365,7 @@ sealed partial class GameHost(
     /// </summary>
     void CreateFeatures()
     {
+        Runtime = new Runtime.GameRuntime(this);
         GameLoop = new(this);
         Loader = new(this);
         Transitions = new(this);
@@ -385,7 +379,6 @@ sealed partial class GameHost(
         TitleScreen = new(this);
         NewGame = new(this);
         Saves = new(this);
-        Modding = new(this);
         Servers = new(this);
         Replays = new(this);
         ReplaysDialog = new(this);
@@ -787,8 +780,6 @@ sealed partial class GameHost(
     public int Run()
     {
         CreateFeatures();
-        Modding.InstallLightingHooks();
-        Modding.InstallCharacterSurfaceHooks();
         ActionLogs.Scope = WorldOptions.ActionLog;
         try
         {

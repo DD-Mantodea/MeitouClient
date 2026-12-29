@@ -1,5 +1,5 @@
-using System.Text.Json.Nodes;
-using Meitou.Modding;
+﻿using System.Text.Json.Nodes;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Multiplayer;
 
@@ -78,3 +78,4 @@ static class ServerModSettings
     /// </summary>
     static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue(out string? text) ? text : null;
 }
+

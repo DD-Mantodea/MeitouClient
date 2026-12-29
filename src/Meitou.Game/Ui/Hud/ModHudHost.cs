@@ -1,8 +1,8 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Content;
 using Meitou.Data.Ui;
 using Meitou.Game.Ui.Kit;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 
 namespace Meitou.Game.Ui.Hud;
@@ -935,3 +935,4 @@ internal sealed class ModHudHost
 
     #endregion
 }
+

@@ -7,6 +7,7 @@ using Meitou.Simulation.Movement;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation;
 
@@ -353,13 +354,13 @@ public sealed partial class World : IDisposable
     {
         if (system is not ITaskOwner owner) return;
 
-        if (SimulationExtensions.FactoryOf(system) is not { } made)
+        if (TickSystemLoader.FactoryOf(system) is not { } made)
         {
             Tasks.RegisterEngine(owner);
             return;
         }
 
-        Tasks.RegisterMod(owner, made.Owner, Extensions()?.TaskOwners, ModFaults, index);
+        Tasks.RegisterMod(owner, made.Owner, TaskTypeLoader.All, ModFaults, index);
     }
 
     /// <summary>
@@ -369,24 +370,9 @@ public sealed partial class World : IDisposable
     void BindChooser()
     {
         var goals = new List<Ai.ModGoalClaim>();
-        var extensions = Extensions();
-        for (int k = 0; k < this._systems.Count; k++) Ai.ChooserRegistry.Collect(this, this._systems[k], k, extensions, goals, goalsOpen: true);
+        for (int k = 0; k < this._systems.Count; k++) Ai.ChooserRegistry.Collect(this, this._systems[k], k, goals, goalsOpen: true);
 
         for (int k = 0; k < this._systems.Count; k++) if (this._systems[k] is Ai.AiSystem ai) ai.BindGoals(this._systems, goals);
-    }
-
-    /// <summary>
-    /// What the code mods add (their claimed task numbers among it), from the extensions the AI or player system was given; null without them.
-    /// </summary>
-    SimulationExtensions? Extensions()
-    {
-        foreach (var system in _systems)
-        {
-            if (system is Ai.AiSystem { Extensions: { } fromAi }) return fromAi;
-            if (system is Player.PlayerSystem { Extensions: { } fromPlayer }) return fromPlayer;
-        }
-
-        return null;
     }
 
     /// <summary>
@@ -557,7 +543,7 @@ public sealed partial class World : IDisposable
     void ReadyFailed(int index, IWorldReady ready, Exception e)
     {
         string fault = $"{e.GetType().Name}: {e.Message}";
-        if (SimulationExtensions.FactoryOf(ready) is not { } factory)
+        if (TickSystemLoader.FactoryOf(ready) is not { } factory)
         {
             Console.Error.WriteLine($"world ready of '{ready.GetType().FullName}' failed: {fault}");
             return;
@@ -1918,7 +1904,7 @@ public sealed partial class World : IDisposable
         RegisterHooks(system, _systems.Count - 1);
         RegisterTasks(system, _systems.Count - 1);
         if (system is IDecisionOwner owner) Decisions.RegisterFrom(owner);
-        Ai.ChooserRegistry.Collect(this, system, _systems.Count - 1, Extensions(), [], goalsOpen: false);
+        Ai.ChooserRegistry.Collect(this, system, _systems.Count - 1, [], goalsOpen: false);
         if (DecidesAfter(system)) _decideAfter = _systems.Count - 1;
         WatchCharacters();
         Platoons.SetNoting(PlatoonObservers.Active);

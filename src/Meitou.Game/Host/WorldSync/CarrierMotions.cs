@@ -1,11 +1,11 @@
-using System.Numerics;
+﻿using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Carriers;
 
 namespace Meitou.Game.Host.WorldSync;
 
 /// <summary>
-/// The drawn motion the mods gave their carriers for this frame (<see cref="Modding.ModContext.SetCarrierMotion"/>, docs/modding.md "Carriers"):
+/// The drawn motion the mods gave their carriers for this frame (<see cref="Runtime.ModContext.SetCarrierMotion"/>, docs/modding.md "Carriers"):
 /// a carrier drawn off its simulated pose (a hull on waves the simulation does not have) takes those on it along. Whoever the carrier holds
 /// (<see cref="CharacterSnapshot.HeldBy"/>) and whoever stands or lies on one of its floors is drawn moved as the carrier is. Drawing only; empty
 /// unless a mod sets a motion, and emptied before the mods' frame callbacks run.
@@ -60,3 +60,4 @@ sealed class CarrierMotions
         return null;
     }
 }
+

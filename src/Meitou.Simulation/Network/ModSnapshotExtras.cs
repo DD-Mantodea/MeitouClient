@@ -46,7 +46,7 @@ public sealed record ModExtraType(string Owner, string Name, Type Type, Action<B
 public sealed record ModExtraBlob(string Key, byte[] Payload);
 
 /// <summary>
-/// The mods' snapshot extra types (<see cref="SimulationExtensions.SnapshotExtras"/>, docs/modding.md "Networked snapshot extras"): filled at
+/// The mods' snapshot extra types (<see cref="Meitou.Simulation.Modding.SnapshotExtraLoader.Extras"/>, docs/modding.md "Networked snapshot extras"): filled at
 /// startup, then read from any thread. A server turns the extras its mods' sources published into <see cref="ModExtraBlob"/>s
 /// (<see cref="Encode"/>), a replica turns them back (<see cref="Decode"/>).
 /// </summary>
@@ -87,6 +87,12 @@ public sealed class ModSnapshotExtras
 
         _byKey.Add(entry.Key, entry);
         _byType.Add(entry.Type, entry);
+    }
+
+    internal void Clear()
+    {
+        _byKey.Clear();
+        _byType.Clear();
     }
 
     /// <summary>

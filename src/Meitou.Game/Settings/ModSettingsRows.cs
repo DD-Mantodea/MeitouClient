@@ -1,7 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Meitou.Game.Host;
 using Meitou.Game.Rendering.Frame;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Settings;
 
@@ -475,3 +475,4 @@ sealed class ModSettingsRows(SettingsMenu menu)
         menu.Config.KeepModSetting(setting);
     }
 }
+

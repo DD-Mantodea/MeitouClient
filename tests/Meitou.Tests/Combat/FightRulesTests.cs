@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay.Combat;
 using Meitou.Simulation;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Modding;
 using static Meitou.Tests.Combat.DuelFixture;
 using SimWorld = Meitou.Simulation.World;
 
@@ -11,6 +12,7 @@ namespace Meitou.Tests.Combat;
 /// <summary>
 /// Rules of the fight loop beyond the formulas: reach, staggering, orders, the animation stance, and the downed.
 /// </summary>
+[Collection("GlobalModLoaders")]
 public class FightRulesTests
 {
     [Fact]
@@ -143,37 +145,40 @@ public class FightRulesTests
     [Fact]
     public void Mod_move_unblocks_after_combat_stumble_expires()
     {
-        using var world = NewWorld(6, 1, out var combat, new CombatOptions { TickMedical = false });
         var expected = CombatMove.Clip("mod:swing", 0.5f);
-        var ext = new SimulationExtensions();
-        ext.CombatMoves.Add(new ModCombatMove("test", (_, _, _) => expected));
-        combat.Extensions = ext;
-        combat.StumbleChooser = (_, _, _, _, _) => (7, 0.5f);
-
-        var strong = new Combatant { Attack = 50, WeaponSkill = 50, Dexterity = 50, Strength = 30, Quality = 0.5f };
-        var defender = new Combatant { Defence = 0, Toughness = 30, Attack = 1, WeaponSkill = 1 };
-        var (a, b) = Pair(world, strong, defender);
-
-        // Fight until b is staggered by an interrupting hit.
-        for (int k = 0; k < 600; k++)
+        CombatMoveLoader.Add("test", (_, _, _) => expected);
+        try
         {
-            world.RunTicks(1);
-            var s = combat.StateOf(b);
-            if (s.StumbleClip >= 0 && world.Tick < s.StunUntil && !s.Down) break;
+            using var world = NewWorld(6, 1, out var combat, new CombatOptions { TickMedical = false });
+            combat.StumbleChooser = (_, _, _, _, _) => (7, 0.5f);
+
+            var strong = new Combatant { Attack = 50, WeaponSkill = 50, Dexterity = 50, Strength = 30, Quality = 0.5f };
+            var defender = new Combatant { Defence = 0, Toughness = 30, Attack = 1, WeaponSkill = 1 };
+            var (a, b) = Pair(world, strong, defender);
+
+            for (int k = 0; k < 600; k++)
+            {
+                world.RunTicks(1);
+                var state = combat.StateOf(b);
+                if (state.StumbleClip >= 0 && world.Tick < state.StunUntil && !state.Down) break;
+            }
+
+            var staggered = combat.StateOf(b);
+            Assert.True(staggered.StumbleClip >= 0 && world.Tick < staggered.StunUntil, "expected defender to stumble in combat");
+            Assert.Equal(ModMoveBlock.Stumbling, combat.ModMoveBlockOf(world, b));
+            Assert.Null(combat.ModMove(world, b, world.Tick));
+
+            world.Characters.Cold(a.Slot)!.Medical!.KnockOut(600);
+            int wait = (int)Math.Max(1, staggered.StunUntil - world.Tick + 5);
+            world.RunTicks(wait);
+
+            Assert.True(combat.StateOf(b).StumbleClip >= 0, "StumbleClip stays set after natural stumble expiry");
+            Assert.Equal(ModMoveBlock.None, combat.ModMoveBlockOf(world, b));
+            Assert.Equal(expected, combat.ModMove(world, b, world.Tick));
         }
-
-        var staggered = combat.StateOf(b);
-        Assert.True(staggered.StumbleClip >= 0 && world.Tick < staggered.StunUntil, "expected defender to stumble in combat");
-        Assert.Equal(ModMoveBlock.Stumbling, combat.ModMoveBlockOf(world, b));
-        Assert.Null(combat.ModMove(world, b, world.Tick));
-
-        // End the fight so b stands idle once the stumble finishes.
-        world.Characters.Cold(a.Slot)!.Medical!.KnockOut(600);
-        int wait = (int)Math.Max(1, staggered.StunUntil - world.Tick + 5);
-        world.RunTicks(wait);
-
-        Assert.True(combat.StateOf(b).StumbleClip >= 0, "StumbleClip stays set after natural stumble expiry");
-        Assert.Equal(ModMoveBlock.None, combat.ModMoveBlockOf(world, b));
-        Assert.Equal(expected, combat.ModMove(world, b, world.Tick));
+        finally
+        {
+            CombatMoveLoader.Clear();
+        }
     }
 }

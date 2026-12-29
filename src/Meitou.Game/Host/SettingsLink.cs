@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Meitou.Content;
 using Meitou.Game.Rendering.Characters;
 using Meitou.Game.Tutorials;
@@ -19,8 +19,8 @@ static class SettingsLink
     {
         menu.GameplayChanged = host.Saves.ApplyGameplay;
         host.Player.OpenOptions = () => menu.Visible = true;
-        menu.ModSettings = () => host.Modding.SettingsGroups();
-        menu.ModFolders = host.Modding.EnabledModFolders;
+        menu.ModSettings = () => host.Runtime.SettingsGroups();
+        menu.ModFolders = host.Runtime.EnabledModFolders;
         menu.AudioChanged = host.Sound.AudioSettingsChanged;
         menu.AudioDevices = host.Sound.AudioDevices;
         menu.AudioDeviceChanged = host.Sound.AudioDeviceChanged;
@@ -237,3 +237,4 @@ static class SettingsLink
         return target;
     }
 }
+

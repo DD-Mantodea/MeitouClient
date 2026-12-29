@@ -155,7 +155,7 @@ sealed class FeedbackCapture(GameHost host)
     int LoadedMods()
     {
         var dataMods = host.Scene.Database?.Files.Where(f => !Data.LoadOrder.BaseFiles.Contains(f)) ?? [];
-        var codeMods = (host.Modding.Mods?.Mods ?? []).Select(m => m.Info.Name + ".mod");
+        var codeMods = Enumerable.Empty<string>();
         return dataMods.Union(codeMods, StringComparer.OrdinalIgnoreCase).Count();
     }
 

@@ -1,9 +1,9 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Ui;
 using Meitou.Game.Host.Input;
 using Meitou.Game.Rendering.Frame;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Settings;
 
@@ -546,3 +546,4 @@ sealed class ModsPage(SettingsMenu menu)
 
     #endregion
 }
+

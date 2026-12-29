@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Data.Textures;
 using Meitou.Data.Ui;
@@ -8,7 +8,7 @@ using Meitou.Game.Rendering.Gpu;
 using Meitou.Game.Rendering.Ui;
 using Meitou.Game.Ui.Kit;
 using Meitou.Localisation;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Ui.Hud;
 
@@ -1412,3 +1412,4 @@ internal sealed class HudComposer : IDisposable
         _renderer.Dispose();
     }
 }
+

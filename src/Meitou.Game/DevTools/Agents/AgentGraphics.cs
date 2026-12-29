@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using Meitou.Game.Rendering.Frame;
 using EngineKey = Meitou.Game.Host.Input.Key;
@@ -205,7 +205,7 @@ sealed class AgentGraphics(GameHost host)
         bool atCategories = host.DebugMenu.DebugAtCategories;
         string label = atCategories ? "" : DebugMenuRowLabel();
         string value = !atCategories && host.DebugMenu.DebugIsTool(host.DebugMenu.RowIndex)
-            ? host.DebugMenu.DebugTools[host.DebugMenu.RowIndex - host.Modding.DebugRowCount].State()
+            ? host.DebugMenu.DebugTools[host.DebugMenu.RowIndex - host.Runtime.DebugRowCount].State()
             : "";
         string where = label.Length > 0 ? $"{category} > {label}" : category;
         con.Print($"{(host.DebugMenu.DebugMenuOpen ? "open" : "closed")}: {where} = {value}  {host.DebugMenu.DebugStatus}");
@@ -227,8 +227,9 @@ sealed class AgentGraphics(GameHost host)
     /// </summary>
     string DebugMenuRowLabel() =>
         host.DebugMenu.DebugIsTool(host.DebugMenu.RowIndex)
-            ? host.DebugMenu.DebugTools[host.DebugMenu.RowIndex - host.Modding.DebugRowCount].Label
+            ? host.DebugMenu.DebugTools[host.DebugMenu.RowIndex - host.Runtime.DebugRowCount].Label
             : host.DebugMenu.RowIndex < DebugMenu.DebugLabels.Length
                 ? DebugMenu.DebugLabels[host.DebugMenu.RowIndex]
                 : $"mod row {host.DebugMenu.RowIndex}";
 }
+

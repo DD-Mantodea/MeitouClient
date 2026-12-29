@@ -7,6 +7,7 @@ using Meitou.Data.Gameplay.Economy;
 using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 
@@ -45,7 +46,7 @@ public sealed partial class DialogueSystem
             s = Cold(world, subjectId);
         }
 
-        if (dc.Condition >= SimulationExtensions.FirstModCode) return ModCondition(world, me, s is null ? CharacterId.None : subjectId, dc);
+        if (dc.Condition >= ModCode.FirstModCode) return ModCondition(world, me, s is null ? CharacterId.None : subjectId, dc);
 
         // the research manager's tech level (*(*(game + 0x38) + 8), FUN_140676950), whatever the subject: that of the conversation's player's faction
         if (dc.Condition == 12) return Num3(dc, world.Players.ResearchOf(Cold(world, c.Player)).TechLevel);

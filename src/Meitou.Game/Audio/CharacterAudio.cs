@@ -262,7 +262,7 @@ sealed class CharacterAudio(GameHost host)
         _definitionLoops = [.. library.Definitions.Select(d => d.Loop)];
         _workEvents.Clear();
         Sounds = new CharacterSounds(sound.Player, _groundSurfaces) { Floor = FloorSurface, Puddle = host.Splashes.InPuddle };
-        _shots = new ShotSoundPlayer(host.Install, db, sound.Player, host.Modding?.Mods?.ShotSounds,
+        _shots = new ShotSoundPlayer(host.Install, db, sound.Player, host.Runtime.Mods.ShotSounds,
             () => _modPosts ??= new ModSoundPosts(sound.Player));
         _fedBodies = new FedBodySounds(sound.Player);
     }
@@ -567,7 +567,7 @@ sealed class CharacterAudio(GameHost host)
                 sounds.BoltStuck(e.Position, _groundSurfaces?.At(e.Position.X, e.Position.Z) ?? -1);
                 break;
             case SoundKind.Shot or SoundKind.TurretShot:
-                _shots!.Play(sounds, host.Modding?.Mods?.ShotSounds, in e, subject, eye);
+        _shots!.Play(sounds, host.Runtime.Mods.ShotSounds, in e, subject, eye);
                 break;
             case SoundKind.WallBroken:
                 sounds.WallBreak(e.Position, host.Config.FixDoorBreak);

@@ -1,4 +1,4 @@
-using Meitou.Simulation;
+﻿using Meitou.Simulation;
 
 namespace Meitou.Game.Host.Input;
 
@@ -174,7 +174,7 @@ public sealed record ModKeyContext(WorldSnapshot Snapshot, IReadOnlyList<Charact
     /// <summary>
     /// What the host shows as the key is pressed (docs/modding.md "Frame"); valid during the press only.
     /// </summary>
-    public Modding.ModFrame? Frame { get; init; }
+    public Runtime.ModFrame? Frame { get; init; }
 }
 
 /// <summary>
@@ -382,3 +382,4 @@ sealed class ModKeyBindings(IReadOnlyList<ModKeyAction> actions)
     /// </summary>
     string Name(InputAction action) => Find(action)?.Label ?? action.ToString();
 }
+

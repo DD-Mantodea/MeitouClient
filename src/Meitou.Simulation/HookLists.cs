@@ -1,3 +1,5 @@
+using Meitou.Simulation.Modding;
+
 namespace Meitou.Simulation;
 
 /// <summary>
@@ -89,7 +91,7 @@ sealed class ParallelHooks<T>(uint tag, string what) where T : class
     /// </summary>
     internal void Threw(int i, long tick, Exception e)
     {
-        SimulationExtensions.TellOutdated(_hooks[i].System, e);
+        TickSystemLoader.TellOutdated(_hooks[i].System, e);
         Fault(i, tick, $"{e.GetType().Name}: {e.Message}");
     }
 
@@ -168,7 +170,7 @@ sealed class SerialHooks<T>(uint tag, string what) where T : class
     /// <summary>
     /// Whether hook <paramref name="i"/> is a mod's system, not the engine's.
     /// </summary>
-    internal bool IsMod(int i) => SimulationExtensions.FactoryOf(_hooks[i].System) is not null;
+    internal bool IsMod(int i) => TickSystemLoader.FactoryOf(_hooks[i].System) is not null;
 
     /// <summary>
     /// Registers <paramref name="system"/> when it is a <typeparamref name="T"/>.
@@ -207,7 +209,7 @@ sealed class SerialHooks<T>(uint tag, string what) where T : class
     /// </summary>
     internal void Threw(int i, Exception e)
     {
-        SimulationExtensions.TellOutdated(_hooks[i].System, e);
+        TickSystemLoader.TellOutdated(_hooks[i].System, e);
         Disable(i, $"{e.GetType().Name}: {e.Message}");
     }
 
@@ -256,7 +258,7 @@ static class HookLog
     /// </summary>
     internal static void Fault(ITickSystem system, string what, string text)
     {
-        if (SimulationExtensions.FactoryOf(system) is { } factory)
+            if (TickSystemLoader.FactoryOf(system) is { } factory)
             Console.Error.WriteLine($"mod       {factory.Owner}: {what} '{factory.Name}' {text}");
         else
             Console.Error.WriteLine($"{what} '{system.GetType().FullName}' {text}");

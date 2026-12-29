@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Meitou.Data.Characters;
 using Meitou.Data.Ui;
@@ -10,7 +10,7 @@ using Meitou.Game.Rendering.Overlays;
 using Meitou.Game.Rendering.Ui;
 using Meitou.Game.Title;
 using Meitou.Game.Ui;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Editing;
 using Meitou.Simulation.Factions;
@@ -57,7 +57,7 @@ sealed partial class PlayerInterface
     /// </summary>
     internal UiPainter? UiPainter;
     /// <summary>
-    /// Gives a native HUD's mod host the code mods' registrations (<see cref="Modding.ModContext.MeitouUi"/>), set by
+    /// Gives a native HUD's mod host the code mods' registrations (<see cref="Runtime.ModContext.MeitouUi"/>), set by
     /// <see cref="ConnectModHud"/>; null without code mods.
     /// </summary>
     Action<Ui.Hud.ModHudHost>? _connectModHud;
@@ -118,9 +118,9 @@ sealed partial class PlayerInterface
     internal Action<Key>? LuaKeyDown;
 
     /// <summary>
-    /// Code mods' character stats panel content contributors (<see cref="Modding.ModContext.AddStatsContent"/>).
+    /// Code mods' character stats panel content contributors (<see cref="Runtime.ModContext.AddStatsContent"/>).
     /// </summary>
-    internal Modding.ModStatsExtensions? ModStats;
+    internal Runtime.ModStatsExtensions? ModStats;
 
     /// <summary>
     /// The interface style, Faithful (the original's layouts) or Meitou.
@@ -2981,3 +2981,5 @@ sealed partial class PlayerInterface
 
     #endregion
 }
+
+

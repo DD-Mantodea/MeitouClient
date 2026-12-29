@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Content;
 using Meitou.Data.Ogre;
@@ -578,7 +578,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
     /// The code mods' trail pieces (docs/modding.md "Trails"), which the host fills every frame: drawn after the tracers, one draw per material,
     /// each piece a quad on its own axes, unlit, at full size.
     /// </summary>
-    internal List<Modding.TrailQuad> Ribbons { get; } = [];
+    internal List<Runtime.TrailQuad> Ribbons { get; } = [];
 
     /// <summary>
     /// One technique's draw: its instances in the frame's constants, its material, texture and target size.
@@ -1388,7 +1388,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
     /// <summary>
     /// The trail pieces by material ("" for the trails' own), kept to avoid allocating.
     /// </summary>
-    readonly Dictionary<string, List<Modding.TrailQuad>> _ribbonGroups = new(StringComparer.Ordinal);
+    readonly Dictionary<string, List<Runtime.TrailQuad>> _ribbonGroups = new(StringComparer.Ordinal);
 
     /// <summary>
     /// The trails' white streak: opaque along its middle, its alpha falling off softly to both edges.
@@ -1432,7 +1432,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
     /// <summary>
     /// One material's trail pieces as one draw.
     /// </summary>
-    void AddRibbonDraw(IGpuFrame frame, List<Modding.TrailQuad> pieces, ParticleMaterial material, SampledImage texture, Vector3 eye,
+    void AddRibbonDraw(IGpuFrame frame, List<Runtime.TrailQuad> pieces, ParticleMaterial material, SampledImage texture, Vector3 eye,
         Vector3 forward, float nearPlane)
     {
         int n = 0;
@@ -1457,7 +1457,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
     /// up from base to tip), or a point ribbon's quad from the older to the newer point turned to face the eye; null when it is too small or out
     /// of range. An additive one's colour is taken by its alpha.
     /// </summary>
-    internal static ParticleInstance? RibbonPiece(in Modding.TrailQuad q, Vector3 eye, bool additive)
+    internal static ParticleInstance? RibbonPiece(in Runtime.TrailQuad q, Vector3 eye, bool additive)
     {
         var centre = (q.BaseA + q.TipA + q.BaseB + q.TipB) * 0.25f;
         bool band = Vector3.DistanceSquared(q.BaseA, q.TipA) > 1e-6f;
@@ -2117,3 +2117,4 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
         _program.Dispose();
     }
 }
+

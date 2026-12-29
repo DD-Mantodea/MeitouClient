@@ -22,7 +22,7 @@ sealed class ReplicaModExtras
 
     /// <summary>
     /// <paramref name="snapshot"/> with the extras its bytes hold through <paramref name="codecs"/> (the mods' snapshot extra types,
-    /// <see cref="SimulationExtensions.SnapshotExtras"/>); the snapshot itself when it carries none or no mod registered a type.
+    /// <see cref="Meitou.Simulation.Modding.SnapshotExtraLoader.Extras"/>); the snapshot itself when it carries none or no mod registered a type.
     /// </summary>
     public WorldSnapshot Fill(WorldSnapshot snapshot, ModSnapshotExtras? codecs)
     {

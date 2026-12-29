@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Meitou.Data.Fcs;
@@ -11,7 +11,7 @@ using Meitou.Game.Rendering.Overlays;
 using Meitou.Game.Rendering.Profiling;
 using Meitou.Game.Ui;
 using Meitou.Localisation;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Dialogue;
@@ -261,7 +261,7 @@ sealed class DebugMenu(GameHost host)
             {
                 if (DebugTools[t].LoggedInOnly || DebugTools[t].Offered?.Invoke() == false) continue;
 
-                int row = host.Modding.DebugRowCount + t;
+                int row = host.Runtime.DebugRowCount + t;
                 switch (DebugTools[t].Section)
                 {
                     case "Christmas": break;
@@ -292,14 +292,14 @@ sealed class DebugMenu(GameHost host)
         {
             var rows = Enumerable.Range(0, DebugTools.Length)
                 .Where(i => DebugTools[i].Section == "Christmas")
-                .Select(i => host.Modding.DebugRowCount + i);
+                .Select(i => host.Runtime.DebugRowCount + i);
             categories.Add(new(Loc.Tr("Christmas"), [.. rows]));
         }
 
         if (OnServer) return ServerCategories(categories);
 
-        if (host.Modding.DebugRowCount > DebugLabels.Length)
-            categories.Add(new("Mods", [.. Enumerable.Range(DebugLabels.Length, host.Modding.DebugRowCount - DebugLabels.Length)]));
+        if (host.Runtime.DebugRowCount > DebugLabels.Length)
+            categories.Add(new("Mods", [.. Enumerable.Range(DebugLabels.Length, host.Runtime.DebugRowCount - DebugLabels.Length)]));
         if (tools.Count > 0) categories.Add(new("Tools", [.. tools]));
         if (overlays.Count > 0) categories.Add(new("Overlays", [.. overlays]));
         return [.. categories];
@@ -319,7 +319,7 @@ sealed class DebugMenu(GameHost host)
             var adminTools = new List<int>();
             for (int t = 0; t < DebugTools.Length; t++)
             {
-                if (OffersServerTool(DebugTools[t])) adminTools.Add(host.Modding.DebugRowCount + t);
+                if (OffersServerTool(DebugTools[t])) adminTools.Add(host.Runtime.DebugRowCount + t);
             }
 
             if (adminTools.Count > 0) server.Add(new("Tools", [.. adminTools]));
@@ -1017,12 +1017,12 @@ sealed class DebugMenu(GameHost host)
     /// <summary>
     /// Whether <paramref name="row"/> is a tool row.
     /// </summary>
-    internal bool DebugIsTool(int row) => row >= host.Modding.DebugRowCount;
+    internal bool DebugIsTool(int row) => row >= host.Runtime.DebugRowCount;
 
     /// <summary>
     /// Whether <paramref name="row"/> takes typed text: a mod row with a field, or a cheat row other than the switches and actions without one.
     /// </summary>
-    bool DebugHasField(int row) => !DebugIsTool(row) && (row >= DebugLabels.Length ? host.Modding.ModDebugRows[row - DebugLabels.Length].HasField
+    bool DebugHasField(int row) => !DebugIsTool(row) && (row >= DebugLabels.Length ? host.Runtime.ModDebugRows[row - DebugLabels.Length].HasField
         : (DebugRow)row is not (DebugRow.Teleport or DebugRow.Heal or DebugRow.HealFully or DebugRow.Resuscitate or DebugRow.RemoveLimb
             or DebugRow.ForceHits or DebugRow.UnlockResearch or DebugRow.ClearBounties or DebugRow.StatsTo1000 or DebugRow.AutoHeal
             or DebugRow.InstantMove or DebugRow.OnePunch or DebugRow.NoStumble or DebugRow.Guard or DebugRow.ExplodeLevel or DebugRow.Explode
@@ -1121,7 +1121,7 @@ sealed class DebugMenu(GameHost host)
             return;
         }
 
-        host.Modding.EnsureDebugFields();
+        host.Runtime.EnsureDebugFields();
         if (_login.Shown)
         {
             _login.Key(key, () => DebugMenuOpen = false);
@@ -1286,7 +1286,7 @@ sealed class DebugMenu(GameHost host)
                 _debugRow = DebugStep(1);
                 break;
             case EngineKey.Enter or EngineKey.Space or EngineKey.Left or EngineKey.Right when DebugIsTool(_debugRow):
-                var tool = DebugTools[_debugRow - host.Modding.DebugRowCount];
+                var tool = DebugTools[_debugRow - host.Runtime.DebugRowCount];
                 if (tool.Step is { } step)
                 {
                     step(key == EngineKey.Left ? -1 : 1);
@@ -1506,7 +1506,7 @@ sealed class DebugMenu(GameHost host)
     /// </summary>
     internal void DebugMenuText(char c)
     {
-        host.Modding.EnsureDebugFields();
+        host.Runtime.EnsureDebugFields();
         if (_login.Shown) _login.Type(c);
         else if (!DebugAtCategories && DebugHasField(_debugRow) && !char.IsControl(c))
         {
@@ -1710,7 +1710,7 @@ sealed class DebugMenu(GameHost host)
         var targets = DebugTargets(host);
         var here = at ?? host.Session.Camera.Current.Target;
         if ((int)row >= DebugLabels.Length)
-            return host.Modding.ModDebugApply((int)row - DebugLabels.Length, field, selected, here, tick);
+            return host.Runtime.ModDebugApply((int)row - DebugLabels.Length, field, selected, here, tick);
         switch (row)
         {
             case DebugRow.Teleport:
@@ -2272,7 +2272,7 @@ sealed class DebugMenu(GameHost host)
         var here = host.Session.Camera.Current.Target;
         var lines = new List<MenuLine>();
         var onNames = new List<string>();
-        host.Modding.EnsureDebugFields();
+        host.Runtime.EnsureDebugFields();
         DebugMenuAddLines(view, lines, onNames);
         var categories = DebugCategories();
         bool root = _category < 0 || _category >= categories.Length;
@@ -2365,7 +2365,7 @@ sealed class DebugMenu(GameHost host)
             return;
         }
 
-        host.Modding.EnsureDebugFields();
+        host.Runtime.EnsureDebugFields();
         if (_login.Shown) return;   // the login has nothing to click
 
         if (_backButton is { } back && Inside(back, at))
@@ -2430,7 +2430,7 @@ sealed class DebugMenu(GameHost host)
             string mark = current && DebugParts is null ? "> " : "  ";
             if (DebugIsTool(i))
             {
-                var tool = DebugTools[i - host.Modding.DebugRowCount];
+                var tool = DebugTools[i - host.Runtime.DebugRowCount];
                 string state = tool.State();
                 bool toolOn = tool.Step is null && (tool.IsSwitch ? state == "on" : state is not ("" or "off"));
                 if (toolOn) onNames.Add(DebugShortName(tool.Label));
@@ -2440,12 +2440,12 @@ sealed class DebugMenu(GameHost host)
             string value = DebugRowValue(i, current, view, out bool rowOn);
             if (rowOn)
             {
-                onNames.Add(DebugShortName(host.Modding.DebugLabel(i))
+                onNames.Add(DebugShortName(host.Runtime.DebugLabel(i))
                     + ((DebugRow)i == DebugRow.DamageMultiplier && i < DebugLabels.Length
                         ? $" x{host.PopData?.BodyOptions.GlobalDamageMultiplier ?? 1:0.##}"
                         : ""));
             }
-            string label = i == (int)DebugRow.SetHunger ? Tr("Set hunger (1-300)") : host.Modding.DebugLabel(i);
+            string label = i == (int)DebugRow.SetHunger ? Tr("Set hunger (1-300)") : host.Runtime.DebugLabel(i);
             string text = mark + DebugColumns(label, "", value);
             lines.Add(new(text, current && DebugParts is null, rowOn, i, -1));
             if (DebugPicksPart(i) && current && DebugParts is { } parts)
@@ -2480,7 +2480,7 @@ sealed class DebugMenu(GameHost host)
     {
         if (DebugIsTool(i))
         {
-            var tool = DebugTools[i - host.Modding.DebugRowCount];
+            var tool = DebugTools[i - host.Runtime.DebugRowCount];
             string state = tool.State();
             return tool.Step is null && (tool.IsSwitch ? state == "on" : state is not ("" or "off"));
         }
@@ -2831,3 +2831,5 @@ sealed class DebugMenu(GameHost host)
         o.Flush(width, height, null, pass);
     }
 }
+
+

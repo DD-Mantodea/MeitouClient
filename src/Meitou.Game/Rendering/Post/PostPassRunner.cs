@@ -1,8 +1,8 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Content;
 using Meitou.Game.Rendering.Gpu;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 
 namespace Meitou.Game.Rendering.Post;
 
@@ -478,3 +478,4 @@ sealed class PostPassRunner(IGpuContext ctx, string vertex, bool topDown) : IDis
 
     #endregion
 }
+

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using Meitou.Data.Save;
 using Meitou.Game.Ui;
@@ -134,7 +134,7 @@ sealed class HostInput(GameHost host)
         if (actions.Pressed(InputAction.FloorUp)) host.Interiors.StepFloor(1);
         if (actions.Pressed(InputAction.FloorDown)) host.Interiors.StepFloor(-1);
 
-        host.Modding.PressKeyActions(actions);
+        host.Runtime.PressKeyActions(actions);
     }
 
     /// <summary>
@@ -358,3 +358,4 @@ sealed class HostInput(GameHost host)
 
     #endregion
 }
+

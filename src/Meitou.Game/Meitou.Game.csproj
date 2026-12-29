@@ -72,7 +72,6 @@
     <ProjectReference Include="..\Meitou.Data\Meitou.Data.csproj" />
     <ProjectReference Include="..\Meitou.Lua\Meitou.Lua.csproj" />
     <ProjectReference Include="..\Meitou.Simulation\Meitou.Simulation.csproj" />
-    <ProjectReference Include="..\Meitou.Modding\Meitou.Modding.csproj" />
   </ItemGroup>
 
   <ItemGroup>

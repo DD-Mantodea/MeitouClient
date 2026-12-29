@@ -10,6 +10,7 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 
@@ -865,7 +866,7 @@ internal static class SavedCharacters
         if (sc.Ai is { } ai)
         {
             PermaJobSave.Read(ai, sc.GameState, cold, world.Buildings, context.Handles, context.InstanceOf, context.InstanceIds,
-                world.SystemOf<Player.PlayerSystem>()?.Extensions?.JobTypes);
+            JobLoader.NamesByType);
         }
 
         if (cold.IsPlayer && sc.Ai is { } queueAi) OrderSave.Read(queueAi, cold, context.Handles, context.InstanceOf);

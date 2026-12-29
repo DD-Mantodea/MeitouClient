@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Meitou.Data.Ui;
@@ -478,7 +478,7 @@ sealed class SceneTransitions(GameHost host)
         host.Player.Frontend.CloseFrontend();
         host.CharacterEditor.ClearEditorStage();
         host.CharacterEditor.Bar.ClearEditorBar();
-        host.Modding.Mods?.DropOldHolds();
+        host.Runtime.Mods?.DropOldHolds();
         host.NotifyWorldSettled();
     }
 
@@ -541,3 +541,4 @@ sealed class SceneTransitions(GameHost host)
         return !characters.IsPrepared(look) && !host.Characters.HeldLooks.HeldPrepared(look, c.HeldTool, characters);
     }
 }
+

@@ -7,7 +7,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Data.Gameplay.Construction;
 using Meitou.Data.World;
-using Meitou.Modding;
+using Meitou.Game.Runtime;
 using Meitou.Simulation;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
@@ -16,6 +16,7 @@ using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
@@ -163,7 +164,7 @@ public class FurnitureUseTests
         public void OrderSite(string site, params CharacterId[] workers) => World.Commands.Enqueue(new OperateOrder(workers, site) { Tick = World.Tick });
 
         public SeatAnswer Sit(CharacterId id) =>
-            Production.SitOn(World, id.Slot, BenchSite, (TaskType)SimulationExtensions.FirstModCode, TaskSource.Goal);
+        Production.SitOn(World, id.Slot, BenchSite, (TaskType)ModCode.FirstModCode, TaskSource.Goal);
 
         public void Run(int ticks = 400) => World.RunTicks(ticks);
 

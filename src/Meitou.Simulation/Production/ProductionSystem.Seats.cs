@@ -6,6 +6,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation.Production;
 
@@ -148,14 +149,14 @@ public sealed partial class ProductionSystem
     /// <summary>
     /// Puts the character at <paramref name="slot"/> on seat <paramref name="seat"/> as the player's Use order does (serial phases only; docs/modding.md
     /// "Seats"): when <see cref="CanSit"/> answers <see cref="SeatAnswer.Seated"/>, the operate task starts through <see cref="TaskStart.Start"/> as
-    /// row <paramref name="row"/> (a code mod's, from <see cref="SimulationExtensions.FirstModCode"/> up) from <paramref name="source"/>, so the
+    /// row <paramref name="row"/> (a code mod's, from <see cref="ModCode.FirstModCode"/> up) from <paramref name="source"/>, so the
     /// character walks there and sits on the seat's origin facing its way; one already on that seat on that row is left as it is. Any other answer
     /// is logged once per row, seat and answer and changes nothing, except <see cref="SeatAnswer.Taken"/> when the started task found no node left on
     /// a registered seat: the character's previous task has then already ended.
     /// </summary>
     public SeatAnswer SitOn(World world, int slot, string seat, TaskType row, TaskSource source)
     {
-        if ((int)row < SimulationExtensions.FirstModCode) throw new ArgumentOutOfRangeException(nameof(row), row, "a seat takes a code mod's own row");
+        if ((int)row < ModCode.FirstModCode) throw new ArgumentOutOfRangeException(nameof(row), row, "a seat takes a code mod's own row");
 
         var answer = CanSit(world, slot, seat);
         if (answer != SeatAnswer.Seated)

@@ -1,27 +1,22 @@
 using Meitou.Simulation.Items;
+using Meitou.Simulation.Modding;
 
 namespace Meitou.Simulation.Player;
 
 /// <summary>
 /// A right click on an item a code mod handles (docs/modding.md "Item use"): an item of a player character's own window, with no other character's
-/// window to move it to, whose record a mod registered (<see cref="SimulationExtensions.ItemUses"/>). The handler runs in the player system's serial
+/// window to move it to, whose record a mod registered (<see cref="ItemUseLoader.All"/>). The handler runs in the player system's serial
 /// step, before the click would equip or move the item (<see cref="QuickMoves"/>), and only for an item a quick move could act on.
 /// </summary>
 sealed class ItemUses
 {
-    /// <summary>
-    /// The mods' item use handlers (null: no mods).
-    /// </summary>
-    internal SimulationExtensions? Extensions { get; set; }
-
     /// <summary>
     /// Runs the handler of the clicked item's record; true when it used the click, false when the click goes on as a quick move. Units the handler
     /// took out of the inventory are reported to observers (<see cref="ItemUseKind.ModUse"/>).
     /// </summary>
     internal bool Use(World world, QuickMoveItem quick)
     {
-        if (quick.Into != CharacterId.None || Extensions is not { ItemUses.Count: > 0 } extensions) return false;
-        if (!extensions.ItemUses.TryGetValue(quick.Item.Record, out var handler)) return false;
+        if (quick.Into != CharacterId.None || !ItemUseLoader.TryGet(quick.Item.Record, out var handler) || handler is null) return false;
 
         var table = world.Characters;
         if (!table.TryResolveNext(quick.Character, out int s) || table.Cold(s) is not { IsPlayer: true, Inventory: { } root }) return false;

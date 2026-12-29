@@ -15,6 +15,7 @@ using Meitou.Game.Rendering.Particles;
 using Meitou.Game.Rendering.Upscalers;
 using Meitou.Game.Settings;
 using Meitou.Modding;
+using Meitou.ModdingNext;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Editing;
@@ -126,7 +127,14 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
             var levels = ownCharactersOnly ? null : host.Scene.Objects?.Levels ?? WorldBoot.LoadLevels(host.Install, gameDb);
             var boot = WorldBoot.Load(BootOptions(gameDb, heights, levels));
             KeepWorldContent(boot, levels);
+
+
             host.Modding.StartMods(gameDb, boot.Data);
+
+            var mods = Directory.GetFiles(".\\Mods", "*.kmod");
+
+            ModLoader.Load(mods);
+
             walkability = host.SimWalkability = boot.Walkability;
 
             constants = boot.Data.Bodies.Constants;

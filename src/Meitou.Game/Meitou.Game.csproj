@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The game executable: boots into the world with the Kenshi camera (docs/engine.md). Everything the player sees, hears and touches lives here:
        the host (Host/), the renderers and their GPU layer (Rendering/: Gpu/ the Vulkan device and shader compiler, Display/ the window, Upscalers/
@@ -72,6 +72,7 @@
     <ProjectReference Include="..\Meitou.Data\Meitou.Data.csproj" />
     <ProjectReference Include="..\Meitou.Lua\Meitou.Lua.csproj" />
     <ProjectReference Include="..\Meitou.Simulation\Meitou.Simulation.csproj" />
+    <ProjectReference Include="..\Meitou.Modding\Meitou.Modding.csproj" />
   </ItemGroup>
 
   <ItemGroup>

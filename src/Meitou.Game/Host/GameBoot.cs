@@ -15,7 +15,7 @@ using Meitou.Game.Rendering.Particles;
 using Meitou.Game.Rendering.Upscalers;
 using Meitou.Game.Settings;
 using Meitou.Modding;
-using Meitou.ModdingNext;
+using Meitou.Game.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Editing;
